@@ -352,7 +352,7 @@
       "number": 16,
       "groupId": "agents",
       "title": "智能体长期记忆与自我改进",
-      "keywords": "Agent Memory / Self-Improvement",
+      "keywords": "Agent Memory / Self-Improvement / RSI / 递归自我改进 / 失败恢复",
       "question": "哪些经历值得存储、检索和更新，怎样验证持续改进确实有效？",
       "fieldIds": [
         "ai"

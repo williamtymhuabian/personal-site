@@ -111,4 +111,6 @@ node --test tests/depth_client.test.cjs tests/speech.test.cjs
 
 接下来需要补的是不同距离与材质下的测距误差记录、有效像素反投影、相机到机器人基座的外参，以及带失败处理的任务闭环。识别类别、能播报、能读取Z值，距离真正可靠地控制抓取还有这些步骤。
 
+深度缺失时怎样选择下一次观测，可以从三组仿真对照开始。[从 RSI 到 PickGo 的失败恢复](#/post/rsi-pickgo-failure-recovery)
+
 源码与完整用法：[PickGo Lab](https://github.com/williamtymhuabian/pickgo-lab)。
