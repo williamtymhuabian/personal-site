@@ -191,7 +191,7 @@ assets/public-honors/ 只保存已审核且获准公开的 WebP。当前算法�
 
 编辑 `data/venue-deadlines.json`，先直接核对主办方或出版社的当届 CFP／作者指南，保留 `sourceUrl`。每条 `venueId` 必须指向 CCF 目录实际条目，不给目录外期刊伪造 CCF 类别。十个方向均可添加，尚未核对截止时刻的条目用 `pending`，备注写明“本站日期未录入／待核对”，不要据此断言官网尚未公布。
 
-`mode` 为 `deadline`（投稿或专刊截止）、`pending`（日期待核对）、`rolling`（常规投稿指南）或 `plan`（个人计划）。`localDateTime` 仅用于有日期的两种模式，格式 `YYYY-MM-DDTHH:mm`，需要时可附 `:ss`；`zone` 使用 `assets/deadline-model.js` 支持的明确 UTC 偏移。以官网公布值为准，注意年度、轮次、时区及夏令时，不能把修订、终稿或会议举办日期作为新投稿 DDL。更新核对时间时同时更新数据顶层与各条目的 `checkedAt`。
+`mode` 可设为投稿或专刊截止 `deadline`、日期待核对 `pending`、常规投稿指南 `rolling` 或个人计划 `plan`。有确切时刻的条目将官网时间写入 `localDateTime`，格式为 `YYYY-MM-DDTHH:mm`，需要时可附秒数。`zone` 使用 `assets/deadline-model.js` 支持的时区。官网仅给截止日期时，使用 `deadline`、`YYYY-MM-DD` 和空 `zone`，导出为全天日历事件。更新数据顶层的最近更新日期时，只改动本次核对条目的 `checkedAt`。
 
 主论文、摘要注册、补充材料分开建条目，并在备注标明先决条件。会议官网模板可能仍有往年内容，不能只看网页地址中的年份。期刊专刊需要自己的征稿来源和日期；常规投稿指南不填统一 DDL。
 

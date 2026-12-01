@@ -7,11 +7,16 @@ const data=JSON.parse(await readFile(new URL('./data/venue-deadlines.json',impor
 const catalog=JSON.parse(await readFile(new URL('./data/ccf-catalog.json',import.meta.url),'utf8'));
 const ids=new Set(catalog.venues.map(v=>v.id));
 const cvpr=data.records.find(r=>r.id==='cvpr-2027-paper');
-test('verified reference entries cover ten CS fields and carry dated sources',()=>{
+test('references cover ten CS fields and retain individual verification dates',()=>{
   assert.doesNotThrow(()=>validateDeadlines(data,catalog));
   assert.equal(new Set(data.records.map(r=>catalog.venues.find(v=>v.id===r.venueId).categoryId)).size,10);
-  assert.equal(data.records.length,18);
   for(const r of data.records)assert.match(r.sourceUrl,/^https:\/\//);
+  const journalCalls=data.records.filter(r=>r.type==='journal'&&r.mode==='deadline');
+  assert(journalCalls.length>0);
+  const historic={...data,records:[{...cvpr,checkedAt:'2026-10-17'}]};
+  assert.doesNotThrow(()=>validateDeadlines(historic,catalog));
+  const future={...data,records:[{...cvpr,checkedAt:'2099-12-31'}]};
+  assert.throws(()=>validateDeadlines(future,catalog));
 });
 test('AoE and fixed UTC offsets convert independently of the computer timezone',()=>{
   assert.equal(new Date(Model.instant(cvpr)).toISOString(),'2026-11-17T11:59:00.000Z');
@@ -25,6 +30,22 @@ test('date boundary and record modes do not turn a journal guide into a countdow
   assert.equal(Model.state(data.records.find(r=>r.mode==='rolling')),'rolling');
   assert.equal(Model.state(data.records.find(r=>r.mode==='pending')),'pending');
   assert.throws(()=>Model.validate({...cvpr,mode:'pending'},ids));
+});
+test('date-only calls stay visible through their publication date and export as all-day events',()=>{
+  const call=data.records.find(r=>r.id==='tkde-agentic-data-engineering');
+  assert(Model.dateOnly(call));
+  assert(Number.isNaN(Model.instant(call)));
+  assert.equal(Model.state(call,Date.UTC(2026,11,28,23)), 'soon');
+  assert.equal(Model.state(call,Date.UTC(2026,11,29,13)), 'expired');
+  assert(Model.compare(call,cvpr,Date.UTC(2026,9,1))>0);
+  assert.throws(()=>Model.validate({...call,localDateTime:'2027-02-29'},ids));
+  assert.throws(()=>Model.validate({...call,zone:'AoE'},ids));
+  const personal={...call,id:'note-tkde',checkedAt:'',seedId:call.id};
+  assert.deepEqual(Model.parseBackup(JSON.stringify({schema:'william-deadlines-v1',records:[personal]}),ids),[personal]);
+  const ics=Model.calendar([personal],Date.UTC(2026,11,2));
+  assert.match(ics,/DTSTART;VALUE=DATE:20261228/);
+  assert.match(ics,/DTEND;VALUE=DATE:20261229/);
+  assert.match(ics,/TRIGGER:-P3D/);
 });
 test('malformed backup imports and unsafe source links are rejected before records are changed',()=>{
   const text=records=>JSON.stringify({schema:'william-deadlines-v1',records});
