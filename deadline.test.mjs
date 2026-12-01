@@ -9,7 +9,11 @@ const ids=new Set(catalog.venues.map(v=>v.id));
 const cvpr=data.records.find(r=>r.id==='cvpr-2027-paper');
 test('references cover ten CS fields and retain individual verification dates',()=>{
   assert.doesNotThrow(()=>validateDeadlines(data,catalog));
-  assert.equal(new Set(data.records.map(r=>catalog.venues.find(v=>v.id===r.venueId).categoryId)).size,10);
+  const inCatalog=data.records.filter(r=>r.venueId);
+  assert.equal(new Set(inCatalog.map(r=>catalog.venues.find(v=>v.id===r.venueId).categoryId)).size,10);
+  const rss=data.records.find(r=>r.id==='rss-2027-extended-abstract');
+  assert.equal(rss.venueId,'');
+  assert.equal(new Date(Model.instant(rss)).toISOString(),'2026-12-05T11:59:00.000Z');
   for(const r of data.records)assert.match(r.sourceUrl,/^https:\/\//);
   const journalCalls=data.records.filter(r=>r.type==='journal'&&r.mode==='deadline');
   assert(journalCalls.length>0);

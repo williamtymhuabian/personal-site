@@ -244,7 +244,7 @@ node build.mjs
 
 ## DDL 投稿记事本
 
-“DDL 记事本”拥有独立导航和页面。期刊与会议目录可直达 `#/notebook?type=journal` 的期刊筛选视图。2026 年 12 月 2 日新增 7 条期刊专刊首投稿截止，另有期刊常规投稿指南和会议参考事项。每条附有征稿或官网链接、核对日期及投稿备注。来源存于 `data/venue-deadlines.json`，会议和期刊条目可保留各自核对日期。
+“DDL 记事本”拥有独立导航和页面。期刊与会议目录可分别直达 `#/notebook?type=journal` 和 `#/notebook?type=conference`。2026 年 12 月 2 日新增 7 条期刊专刊首投稿截止，并更新 RSS、IJCAI、ACL、ICML、USENIX Security、SIGGRAPH、IROS 和 ICCV 2027 的参考事项。每条附有征稿或官网链接、核对日期及投稿备注。来源存于 `data/venue-deadlines.json`，会议和期刊条目可保留各自核对日期。
 
 点击“加入我的记事”后可编辑备注、完成状态和提醒；也可在独立记事本中新增事项，选择目录内的任一期刊／会议，或记录目录外期刊、专刊和个人计划。个人记录使用独立的 localStorage 键 `william-deadline-notebook-v1`，与原有候选、准备笔记分开保存，不上传到 GitHub 或留言区。JSON 备份可导出、合并导入，最多 500 条；导入失败不变更已有记录。删除后可撤销。
 

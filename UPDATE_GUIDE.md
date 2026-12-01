@@ -195,4 +195,6 @@ assets/public-honors/ 只保存已审核且获准公开的 WebP。当前算法�
 
 主论文、摘要注册、补充材料分开建条目，并在备注标明先决条件。会议官网模板可能仍有往年内容，不能只看网页地址中的年份。期刊专刊需要自己的征稿来源和日期；常规投稿指南不填统一 DDL。
 
+目录外的官方参考将 `venueId` 留空，卡片显示为目录外场所。其他事项按对应 CCF 目录标识关联。
+
 构建校验与测试：`node --test deadline.test.mjs awards.test.mjs community.test.mjs privacy.test.mjs portfolio.test.mjs journey.test.mjs explore.test.mjs`，然后 `node build.mjs`。浏览器重点检查 AoE 与北京时间换算、备份导入导出、ICS 提醒、数据持久化和手机布局。用户在页面中写的个人记录不进入仓库，不要把个人备份作为官方参考数据上传。
