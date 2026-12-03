@@ -41,7 +41,14 @@
   const categoryStyle = category => ({ '建站手记': 'git', '技术实践': 'tech', '历史阅读': 'history', '随记': 'note' }[category] || 'note');
   const categoryUrl = category => `#/posts?category=${encodeURIComponent(category)}`;
   const navItems = [['/', 'home', '首页'], ['/labs', 'code', '计算机实验室'], ['/research', 'code', '研究方向'], ['/books', 'book', '推荐书目'], ['/papers', 'note', '论文成果'], ['/venues', 'book', '期刊与会议'], ['/notebook', 'note', 'DDL 记事本'], ['/posts', 'book', '全部手记'], ['/projects', 'code', '项目与实践'], ['/awards', 'award', '竞赛与成果'], ['/journeys', 'pin', '足迹与旅行'], ['/publish', 'rss', '发布与订阅'], ['/community', 'github', '留言与交流'], ['/favorites', 'folder', '我的收藏'], ['/archives', 'archive', '文章归档'], ['/friends', 'user', '朋友们'], ['/about', 'user', '关于我']];
-  document.getElementById('main-nav').innerHTML = navItems.map(([route, symbol, label]) => `<a class="nav-link" href="#${route}" data-route="${route}">${icon(symbol)}<span>${label}</span></a>`).join('');
+  const navLink = ([route, symbol, label]) => `<a class="nav-link" href="#${route}" data-route="${route}">${icon(symbol)}<span>${label}</span></a>`;
+  const mobileNavGroups = [
+    ['阅读与记录', ['/', '/posts', '/archives', '/about']],
+    ['科研与实践', ['/projects', '/labs', '/research', '/papers', '/awards']],
+    ['资料与工具', ['/books', '/venues', '/notebook', '/publish', '/favorites']],
+    ['生活与交流', ['/journeys', '/community', '/friends']],
+  ];
+  document.getElementById('main-nav').innerHTML = `<div class="desktop-nav">${navItems.map(navLink).join('')}</div><div class="mobile-nav">${mobileNavGroups.map(([label, routes]) => `<section class="mobile-nav-group"><h2>${label}</h2><div>${routes.map(route => navLink(navItems.find(item => item[0] === route))).join('')}</div></section>`).join('')}</div>`;
   document.getElementById('sidebar-socials').innerHTML = profile.socials.filter(s => safeUrl(s.url)).map(s => `<a class="social-icon" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer" aria-label="打开 ${esc(s.name)} 主页">${icon(s.symbol)}</a>`).join('');
   document.getElementById('search-symbol').innerHTML = icon('search');
   document.getElementById('menu-toggle').innerHTML = icon('menu');
@@ -54,8 +61,18 @@
       : s.handle ? `<button class="social-row" data-copy-social="${esc(s.name)}">${icon(s.symbol)}<strong>${esc(s.name)}</strong><span>${esc(s.label)}</span></button>`
       : `<button class="social-row unconfigured" data-unconfigured="${esc(s.name)}">${icon(s.symbol)}<strong>${esc(s.name)}</strong><span>待添加</span></button>`).join('')}</div>`;
   }
+  // Reuse approved public media; desktop cards keep their existing layout.
+  const mobileCovers = {
+    'paper2podium': ['paper2podium-two-stages.jpg', '科研汇报与竞赛路演版式对比，TravelUAV排版示例'],
+    'pickgo-lab-camera': ['pickgo-d435-rgb-real.png', 'D435拍摄的橘子RGB近景，非深度测距截图'],
+    'pickgo-lab': ['pickgo-camera-test-stream.png', 'PickGo合成视频流界面测试，非实机画面'],
+  };
+  function mobileCover(slug, className) {
+    const cover = mobileCovers[slug];
+    return cover ? `<a class="${className}" href="#/post/${esc(slug)}"><img src="./assets/projects/${cover[0]}" alt="${esc(cover[1])}" loading="lazy" decoding="async"></a>` : '';
+  }
   function postCard(post) {
-    return `<article class="post-card"><a class="post-art ${categoryStyle(post.category)}" href="#/post/${esc(post.slug)}" aria-label="阅读：${esc(post.title)}">${icon(categoryIcon(post.category))}</a><div class="post-copy"><div class="post-kicker"><a href="${categoryUrl(post.category)}">${esc(post.category)}</a>${post.pinned ? `<span class="pin-label">${icon('pin')} 置顶</span>` : ''}</div><h3><a href="#/post/${esc(post.slug)}">${esc(post.title)}</a></h3><p class="post-summary">${esc(post.summary)}</p><div class="post-meta"><time datetime="${post.date}">${date(post.date)}</time><span>${post.readTime} 分钟阅读</span><span># ${esc(post.tags[0] || post.category)}</span>${window.Portfolio.actions('post:' + post.slug, {compact:true})}<a class="read-arrow" href="#/post/${esc(post.slug)}" aria-label="阅读全文：${esc(post.title)}">↗</a></div></div></article>`;
+    return `<article class="post-card${mobileCovers[post.slug] ? ' has-mobile-cover' : ''}">${mobileCover(post.slug, 'mobile-post-cover')}<a class="post-art ${categoryStyle(post.category)}" href="#/post/${esc(post.slug)}" aria-label="阅读：${esc(post.title)}">${icon(categoryIcon(post.category))}</a><div class="post-copy"><div class="post-kicker"><a href="${categoryUrl(post.category)}">${esc(post.category)}</a>${post.pinned ? `<span class="pin-label">${icon('pin')} 置顶</span>` : ''}</div><h3><a href="#/post/${esc(post.slug)}">${esc(post.title)}</a></h3><p class="post-summary">${esc(post.summary)}</p><div class="post-meta"><time datetime="${post.date}">${date(post.date)}</time><span>${post.readTime} 分钟阅读</span><span># ${esc(post.tags[0] || post.category)}</span>${window.Portfolio.actions('post:' + post.slug, {compact:true})}<a class="read-arrow" href="#/post/${esc(post.slug)}" aria-label="阅读全文：${esc(post.title)}">↗</a></div></div></article>`;
   }
   function awardMini(award) {
     return `<button class="award-mini" data-award="${esc(award.id)}"><span class="award-mini-top"><span>${award.year}</span>${icon('award')}</span><h3>${esc(award.title)}</h3><span class="prize">${esc(award.prize)}<span aria-hidden="true">↗</span></span></button>`;
@@ -120,7 +137,7 @@
   function renderProjects() {
     return `${pageHeader('LEARNING BY BUILDING', '项目与实践', '从竞赛作品到具身智能探索，把想法变成可以观察、讨论与复现的实践。')}
     <a class="lab-project-prompt" href="#/labs"><div>${icon('code')}<span><strong>计算机交互实验室</strong><small>算法、神经网络与网络路由，从操作中理解计算。</small></span></div><span>动手试试 ↗</span></a>
-    <div class="projects-list">${projects.map((project, index) => `<article class="project-entry"><div class="project-entry-top"><span class="tiny-label">${String(index + 1).padStart(2, '0')} / ${esc(project.year)} · ${esc(project.type)}</span><span class="project-status">${esc(project.status)}</span></div><h2>${esc(project.title)}</h2><p>${esc(project.description)}</p><div class="project-tags">${project.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div><div class="project-links">${safeUrl(project.repoUrl) ? `<a class="text-link" href="${esc(safeUrl(project.repoUrl))}" target="_blank" rel="noopener noreferrer">代码仓库 ${icon('github')}</a>` : ''}${safeUrl(project.demoUrl) ? `<a class="text-link" href="${esc(safeUrl(project.demoUrl))}" target="_blank" rel="noopener noreferrer">在线访问 ${icon('external')}</a>` : ''}${project.articleSlug ? `<a class="text-link" href="#/post/${esc(project.articleSlug)}">项目手记 ${icon('book')}</a>` : ''}${window.Portfolio.actions('project:' + project.id, {compact:true})}${project.awardIds.map(id => { const award = profile.awards.find(a => a.id === id); return `<button class="project-award-link" data-award="${id}">${esc(award.prize)} ↗</button>`; }).join('')}</div></article>`).join('')}</div>
+    <div class="projects-list">${projects.map((project, index) => `<article class="project-entry">${mobileCover(project.articleSlug, 'mobile-project-cover')}<div class="project-entry-top"><span class="tiny-label">${String(index + 1).padStart(2, '0')} / ${esc(project.year)} · ${esc(project.type)}</span><span class="project-status">${esc(project.status)}</span></div><h2>${esc(project.title)}</h2><p>${esc(project.description)}</p><div class="project-tags">${project.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div><div class="project-links">${safeUrl(project.repoUrl) ? `<a class="text-link" href="${esc(safeUrl(project.repoUrl))}" target="_blank" rel="noopener noreferrer">代码仓库 ${icon('github')}</a>` : ''}${safeUrl(project.demoUrl) ? `<a class="text-link" href="${esc(safeUrl(project.demoUrl))}" target="_blank" rel="noopener noreferrer">在线访问 ${icon('external')}</a>` : ''}${project.articleSlug ? `<a class="text-link" href="#/post/${esc(project.articleSlug)}">项目手记 ${icon('book')}</a>` : ''}${window.Portfolio.actions('project:' + project.id, {compact:true})}${project.awardIds.map(id => { const award = profile.awards.find(a => a.id === id); return `<button class="project-award-link" data-award="${id}">${esc(award.prize)} ↗</button>`; }).join('')}</div></article>`).join('')}</div>
     <div class="project-note"><h2>接下来：研究生阶段的新实践</h2><p>具身智能小实验、竞赛作品、读论文时跑通的代码，都可以成为新的项目记录。后续会补充经过整理的代码、演示与文章。</p><a class="text-link" style="margin-top:13px" href="${esc(safeUrl(profile.socials.find(s => s.name === 'GitHub')?.url))}" target="_blank" rel="noopener noreferrer">更多探索在 GitHub ${icon('external')}</a></div>`;
   }
 
@@ -151,7 +168,7 @@
     const post = posts.find(p => p.slug === slug);
     if (!post) return notFound();
     document.title = `${post.title} — ${profile.name}`;
-    return `<a href="#/posts" class="back-link">${icon('back')} 回到全部手记</a><article><header class="article-header"><div class="post-kicker"><a href="${categoryUrl(post.category)}">${esc(post.category)}</a></div><h1>${esc(post.title)}</h1><div class="post-meta"><span>${esc(profile.name)}</span><time datetime="${post.date}">${date(post.date)}</time><span>${post.readTime} 分钟阅读</span></div></header><div class="article-layout"><div><div class="article-body">${post.html}</div>${window.ResearchHub.articleMarkup(post)}<div class="tag-cloud" style="margin-top:25px">${post.tags.map(t => `<a class="tag" href="#/posts?tag=${encodeURIComponent(t)}"># ${esc(t)}</a>`).join('')}</div>${window.Portfolio.actions('post:' + post.slug)}<footer class="article-end"><a href="#/publish?post=${post.slug}">整理为各平台发布稿 ↗</a><a href="#/posts">继续翻阅 →</a></footer></div><aside class="article-aside" aria-label="文章目录"><h2>文章目录 / CONTENTS</h2>${post.headings.map(h => `<button class="toc-button" data-anchor="${esc(h.id)}">${esc(h.text)}</button>`).join('')}</aside></div></article>`;
+    return `<a href="#/posts" class="back-link">${icon('back')} 回到全部手记</a><article><header class="article-header"><div class="post-kicker"><a href="${categoryUrl(post.category)}">${esc(post.category)}</a></div><h1>${esc(post.title)}</h1><div class="post-meta"><span>${esc(profile.name)}</span><time datetime="${post.date}">${date(post.date)}</time><span>${post.readTime} 分钟阅读</span></div></header><div class="article-layout"><div>${post.headings.length ? `<details class="mobile-article-toc"><summary>文章目录<span>${post.headings.length}个章节</span></summary><nav aria-label="手机文章目录">${post.headings.map(h => `<button class="toc-button" data-anchor="${esc(h.id)}">${esc(h.text)}</button>`).join('')}</nav></details>` : ''}<div class="article-body">${post.html}</div>${window.ResearchHub.articleMarkup(post)}<div class="tag-cloud" style="margin-top:25px">${post.tags.map(t => `<a class="tag" href="#/posts?tag=${encodeURIComponent(t)}"># ${esc(t)}</a>`).join('')}</div>${window.Portfolio.actions('post:' + post.slug)}<footer class="article-end"><a href="#/publish?post=${post.slug}">整理为各平台发布稿 ↗</a><a href="#/posts">继续翻阅 →</a></footer></div><aside class="article-aside" aria-label="文章目录"><h2>文章目录 / CONTENTS</h2>${post.headings.map(h => `<button class="toc-button" data-anchor="${esc(h.id)}">${esc(h.text)}</button>`).join('')}</aside></div></article>`;
   }
   function notFound() { return `<section class="route-not-found"><p class="eyebrow">A PAGE YET TO BE WRITTEN</p><h1>404</h1><p>这一页还没有写下。先回到手记首页吧。</p><a class="primary-link" href="#/">返回首页 ${icon('arrow')}</a></section>`; }
   function render() {
@@ -217,7 +234,22 @@
   function updateThemeButton() { const dark = document.documentElement.dataset.theme === 'dark'; themeButton.innerHTML = icon(dark ? 'sun' : 'moon'); themeButton.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题'); }
   themeButton.addEventListener('click', () => { const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('william-theme', theme); } catch {} updateThemeButton(); });
   updateThemeButton();
-  document.getElementById('menu-toggle').addEventListener('click', event => { const open = document.querySelector('.sidebar').classList.toggle('open'); event.currentTarget.setAttribute('aria-expanded', String(open)); event.currentTarget.setAttribute('aria-label', open ? '收起导航' : '展开导航'); event.currentTarget.innerHTML = icon(open ? 'close' : 'menu'); });
+  function setMobileMenu(open) {
+    document.querySelector('.sidebar').classList.toggle('open', open);
+    const button = document.getElementById('menu-toggle');
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? '收起导航' : '展开导航');
+    button.innerHTML = icon(open ? 'close' : 'menu');
+  }
+  document.getElementById('menu-toggle').addEventListener('click', () => setMobileMenu(!document.querySelector('.sidebar').classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (!event.composedPath().includes(document.querySelector('.sidebar')) && document.querySelector('.sidebar.open')) setMobileMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.querySelector('.sidebar.open')) {
+      setMobileMenu(false); document.getElementById('menu-toggle').focus();
+    }
+  });
 
   const searchDialog = document.getElementById('search-dialog');
   const searchInput = document.getElementById('search-input');

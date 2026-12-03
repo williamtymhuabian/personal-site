@@ -2,6 +2,11 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const banner = $('visitor-welcome');
+  $('welcome-expand').addEventListener('click', event => {
+    const expanded = banner.classList.toggle('is-expanded');
+    event.currentTarget.setAttribute('aria-expanded', String(expanded));
+    event.currentTarget.textContent = expanded ? '收起欢迎语' : '展开欢迎语';
+  });
   let returning = null;
   try {
     const session = sessionStorage.getItem('william-visit-returning');
