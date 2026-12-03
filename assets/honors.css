@@ -11,3 +11,49 @@
 @media(max-width:1000px){.honor-masonry{columns:1}.honor-group h3{font-size:16px}.honor-figure figcaption{font-size:12px}}
 @media(max-width:650px){.public-honors{padding:12px}.public-honors>.section-heading h2{font-size:17px}.public-honors>.section-heading>span{font-size:11px}.honor-group>header{padding:12px 10px}.honor-group h3{font-size:14px}.honor-masonry{column-gap:0;margin-top:15px}.honor-pair{gap:7px}.honor-media{padding:0 7px 8px}.honor-figure figcaption{font-size:11px;gap:3px}.honor-figure figcaption>span:last-child{display:none}.public-proof-dialog{padding:16px}.public-proof-dialog .honor-pair{gap:8px}.public-proof-dialog .honor-figure figcaption{font-size:11px}.public-proof-dialog .honor-figure figcaption a{font-size:11px}.honor-carousel-controls{gap:5px}.honor-carousel-controls>.honor-play{font-size:11px}.honor-dots{gap:0}.honor-dots button{width:20px}.public-proof-dialog h2{font-size:18px}}
 .award-group-heading{display:flex;align-items:center;gap:15px;font-family:SimSun,serif;font-size:23px;font-weight:400;line-height:1.8;margin:32px 0 8px}.award-group-heading small{font:12px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;color:var(--muted)}.award-order-note{font-size:13px;line-height:2;color:var(--muted)}.award-stages{display:flex;flex-wrap:wrap;gap:10px 24px;list-style:none;margin:14px 0 0;padding:0}.award-stages li{display:flex;flex-wrap:wrap;gap:7px;align-items:baseline;font-size:12px;line-height:1.9}.award-stages li+li::before{content:'→';color:var(--muted);margin-right:2px}.award-stages span{color:var(--muted)}.award-stages strong{font-weight:500;color:var(--accent)}#detail-body{white-space:pre-line}#award-gallery{scroll-margin-top:30px}.evidence-banner .text-link{margin-top:10px}@media(max-width:650px){.award-group-heading{font-size:20px;margin-top:25px}.award-stages{display:block;margin-top:10px}.award-stages li+li::before{display:none}.award-stages li{border-left:2px solid var(--line);padding-left:10px;margin-top:5px}}
+
+/* Desktop introduction leads with existing, approved competition evidence. */
+.home-honors{display:none}
+@media(min-width:761px){
+  .home-honors{display:block;padding:32px 0 30px;border-bottom:1px solid var(--line)}
+  .home-honors-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;margin-bottom:22px}
+  .home-honors-heading .eyebrow{margin-bottom:9px;font-size:11px;letter-spacing:1px}
+  .home-honors-heading h2{font-family:"Songti SC",SimSun,serif;font-size:34px;font-weight:500;line-height:1.4;margin:0 0 8px}
+  .home-honors-heading p:not(.eyebrow){font-size:14px;line-height:1.8;color:var(--muted);margin:0}
+  .home-honors-heading>a{flex-shrink:0;min-height:40px}
+  .home-honors-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .home-honor-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+  .home-honor-card:focus-within{border-color:var(--accent)}
+  .home-honor-image{display:flex;align-items:center;justify-content:center;width:100%;height:180px;padding:14px;background:color-mix(in srgb,var(--accent-soft) 50%,var(--paper));border-bottom:1px solid var(--line)}
+  .home-honor-image img{display:block;width:100%;height:100%;object-fit:contain}
+  .home-honor-copy{padding:18px}
+  .home-honor-copy .tiny-label{font-size:12px;letter-spacing:0}
+  .home-honor-copy h3{font-size:17px;line-height:1.6;font-weight:550;margin:8px 0 10px;min-height:54px}
+  .home-honor-copy>strong{display:block;font-size:22px;font-weight:550;line-height:1.5;color:var(--accent)}
+  .home-honor-links{display:flex;flex-wrap:wrap;gap:7px 16px;border-top:1px solid var(--line);margin-top:14px;padding-top:10px;font-size:13px;color:var(--muted)}
+  .home-honor-links>a,.home-honor-links>button{display:inline-flex;align-items:center;min-height:36px;padding:0}
+  .home-honor-links>a:hover,.home-honor-links>button:hover{color:var(--accent)}
+  .home-national-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .home-national-strip a{display:flex;flex-direction:column;gap:5px;padding:16px 18px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--paper) 85%,transparent);font-size:13px;color:var(--muted);line-height:1.7}
+  .home-national-strip strong{font-size:16px;font-weight:550;color:var(--accent)}
+  body.is-home .awards-preview{display:none}
+  body.is-home .visitor-welcome{padding:12px 18px;align-items:center}
+  body.is-home .visitor-welcome>div{position:relative;flex:1;padding-right:100px}
+  body.is-home .visitor-welcome h2{font-size:17px;line-height:1.5;margin:3px 0 0}
+  body.is-home .visitor-welcome .tiny-label{font-size:10px}
+  body.is-home .welcome-expand{display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:40px;padding:4px;font-size:13px;color:var(--accent)}
+  body.is-home .visitor-welcome:not(.is-expanded) .visitor-details{display:none}
+  body.is-home .visitor-welcome.is-expanded>div{padding-right:0}
+  body.is-home .visitor-welcome.is-expanded .welcome-expand{position:static;transform:none}
+  body.is-home .welcome-close{min-height:36px;flex-basis:36px;font-size:22px}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .home-honors-grid{gap:12px}
+  .home-honor-copy{padding:14px}
+  .home-honor-copy h3{font-size:15px;min-height:72px}
+  .home-honor-copy>strong{font-size:20px}
+  .home-honor-image{height:155px;padding:10px}
+  .home-honors-heading{align-items:start;flex-direction:column;gap:6px}
+}
+@media(hover:hover) and (pointer:fine){.home-honor-card:hover{border-color:var(--accent);box-shadow:var(--ui-shadow)}}
+@media(prefers-reduced-motion:reduce){.home-honor-card{transition:none}}
