@@ -36,6 +36,11 @@
     if(archiveAfter<now)return 'expired';
     return time-now<=7*dayMs?'soon':'open';
   }
+  function matchesYear(record,year){
+    if(!year)return true;
+    if(year==='undated')return !record.localDateTime;
+    return record.localDateTime.slice(0,4)===year;
+  }
   function compare(a,b,now=Date.now()){
     const order={soon:0,open:0,pending:1,rolling:2,expired:3,done:4};
     const sa=state(a,now),sb=state(b,now),ta=sortTime(a),tb=sortTime(b);
@@ -63,5 +68,5 @@
     }
     lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n')+'\r\n';
   }
-  return {zones,instant,dateOnly,validate,state,compare,parseBackup,calendar};
+  return {zones,instant,dateOnly,validate,state,matchesYear,compare,parseBackup,calendar};
 });

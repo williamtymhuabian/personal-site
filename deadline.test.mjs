@@ -36,7 +36,7 @@ test('date boundary and record modes do not turn a journal guide into a countdow
   assert.throws(()=>Model.validate({...cvpr,mode:'pending'},ids));
 });
 test('date-only calls stay visible through their publication date and export as all-day events',()=>{
-  const call=data.records.find(r=>r.id==='tkde-agentic-data-engineering');
+  const call={...data.records.find(r=>r.id==='tkde-agentic-data-engineering'),localDateTime:'2026-12-28'};
   assert(Model.dateOnly(call));
   assert(Number.isNaN(Model.instant(call)));
   assert.equal(Model.state(call,Date.UTC(2026,11,28,23)), 'soon');
@@ -66,4 +66,16 @@ test('calendar export preserves UTC, notes and alarms, excluding undated and com
   assert.match(ics,/DTSTART:20261117T115900Z/);assert.match(ics,/TRIGGER:-P3D/);assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,1);
   for(const line of ics.split('\r\n'))assert(Buffer.byteLength(line,'utf8')<=75);
   assert.match(ics.replace(/\r\n /g,''),/第一行\\n第二行\\,另一个分号\\;/);
+});
+
+test('deadline-year filters distinguish dated deadlines from undated guides',()=>{
+  const r={...cvpr,localDateTime:'2027-01-11',zone:''};
+  assert(Model.matchesYear(r,'2027'));
+  assert(!Model.matchesYear(r,'2026'));
+  assert(!Model.matchesYear(r,'undated'));
+  const guide={...r,mode:'rolling',localDateTime:''};
+  assert(Model.matchesYear(guide,'undated'));
+  assert(!Model.matchesYear(guide,'2027'));
+  assert(Model.matchesYear(guide,''));
+  assert(!Model.matchesYear({...guide,mode:'pending',title:'某会议2027征稿待公布'},'2027'));
 });
