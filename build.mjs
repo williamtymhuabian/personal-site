@@ -12,6 +12,7 @@ import AwardModel from './assets/award-model.js';
 import {validateDeadlines} from './deadline-validation.mjs';
 import {validateResearch} from './research-validation.mjs';
 
+import {articleIds,projectPaths,publishPages} from './pages.mjs';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function inline(text) {
@@ -115,24 +116,31 @@ async function build() {
   const communityEntries=TopicModel.entries({profile,posts,projects,papers,fields,journeys,ccfCatalog,research,books});
   if(new Set(communityEntries.map(e=>e.key)).size!==communityEntries.length)throw new Error('交流话题标识重复。');
   const communityHashes=Object.fromEntries(communityEntries.map(e=>[e.key,createHash('sha1').update(TopicModel.term(e.key)).digest('hex')]));
-  const serialized = JSON.stringify({ profile: { ...profile, awards }, posts, projects, papers, publicCertificates, community, journeys, fields, friends, ccfCatalog, venueDeadlines,research,books,kaiwuPublicRecords, communityHashes }).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
+  const serialized = JSON.stringify({permalinks:articleIds,projectPages:projectPaths, profile: { ...profile, awards }, posts, projects, papers, publicCertificates, community, journeys, fields, friends, ccfCatalog, venueDeadlines,research,books,kaiwuPublicRecords, communityHashes }).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
+  await writeFile(path.join(root,'assets/site-content.js'),"document.getElementById('site-data').textContent="+JSON.stringify(serialized)+";\n");
   const assetHash = createHash('sha256');
-  for (const file of ['vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'app.js', 'visitors.js', 'lab.js', 'background.js', 'computer-labs.js', 'portfolio.js', 'honors.js', 'honors.css', 'style.css', 'computer-labs.css', 'portfolio.css', 'journey-basemap.js', 'journey-map.js', 'journeys.js', 'journeys.css', 'field-labs.js', 'research-desk.js', 'explore.css', 'topic-model.js', 'community.js', 'community.css', 'award-model.js', 'deadline-model.js', 'deadline-desk.js', 'deadline-desk.css', 'research-model.js', 'research-hub.js', 'research-hub.css', 'site-polish.js', 'site-polish.css', 'mobile.css']) assetHash.update(await readFile(path.join(root, 'assets', file)));
+  for (const file of ['vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'app.js', 'visitors.js', 'lab.js', 'background.js', 'computer-labs.js', 'portfolio.js', 'honors.js', 'honors.css', 'style.css', 'computer-labs.css', 'portfolio.css', 'journey-basemap.js', 'journey-map.js', 'journeys.js', 'journeys.css', 'field-labs.js', 'research-desk.js', 'explore.css', 'topic-model.js', 'community.js', 'community.css', 'award-model.js', 'deadline-model.js', 'deadline-desk.js', 'deadline-desk.css', 'research-model.js', 'research-hub.js', 'research-hub.css', 'site-polish.js', 'site-polish.css', 'mobile.css', 'site-content.js', 'editions.css', 'editions.js', 'geometry.js', 'vendor/three/three.module.min.js']) assetHash.update(await readFile(path.join(root, 'assets', file)));
   const replacements = { TITLE: escapeHtml(profile.siteTitle), DESCRIPTION: escapeHtml(profile.description), NAME: escapeHtml(profile.name), ROLE: profile.role.split(' · ').map(escapeHtml).join('<br>'), MOTTO: escapeHtml(profile.motto), SITE_DATA: serialized, ASSET_VERSION: assetHash.digest('hex').slice(0, 10) };
   const html = template.replace(/\{\{(TITLE|DESCRIPTION|NAME|ROLE|MOTTO|SITE_DATA|ASSET_VERSION)\}\}/g, (_, key) => replacements[key]);
-  await writeFile(path.join(root, 'index.html'), html, 'utf8');
+  const pages=await publishPages({root,profile,posts,projects,awards,html,escapeHtml});
   const siteUrl = profile.siteUrl.replace(/\/?$/, '/');
   const xml = value => String(value).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
   const chronological = [...posts].sort((a, b) => b.date.localeCompare(a.date));
-  const rss = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>${xml(profile.siteTitle)}</title><link>${xml(siteUrl)}</link><description>${xml(profile.description)}</description><language>zh-cn</language><atom:link href="${xml(siteUrl)}feed.xml" rel="self" type="application/rss+xml"/>${chronological.map(post => `<item><title>${xml(post.title)}</title><link>${xml(siteUrl)}#/post/${post.slug}</link><guid isPermaLink="true">${xml(siteUrl)}#/post/${post.slug}</guid><pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate><description>${xml(post.summary)}</description><content:encoded>${xml(post.html)}</content:encoded></item>`).join('')}</channel></rss>\n`;
+  const rss = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>${xml(profile.siteTitle)}</title><link>${xml(siteUrl)}</link><description>${xml(profile.description)}</description><language>zh-cn</language><atom:link href="${xml(siteUrl)}feed.xml" rel="self" type="application/rss+xml"/>${chronological.map(post => `<item><title>${xml(post.title)}</title><link>${xml(siteUrl)}${articleIds.includes(post.slug)?'posts/'+post.slug+'/':'#/post/'+post.slug}</link><guid isPermaLink="true">${xml(siteUrl)}#/post/${post.slug}</guid><pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate><description>${xml(post.summary)}</description><content:encoded>${xml(post.html)}</content:encoded></item>`).join('')}</channel></rss>\n`;
   await writeFile(path.join(root, 'feed.xml'), rss, 'utf8');
   console.log(`公开数据检查通过。已生成 ${posts.length} 篇文章、${awards.length} 条经历、${projects.length} 个项目和 RSS 订阅。`);
+  return pages;
 }
-await build();
+const pages=await build();
 if (process.argv.includes('--serve')) {
   const port = Number(process.env.PORT || 4173);
   const allowed = new Map([['/', ['index.html', 'text/html; charset=utf-8']], ['/index.html', ['index.html', 'text/html; charset=utf-8']], ['/feed.xml', ['feed.xml', 'application/rss+xml; charset=utf-8']], ['/assets/app.js', ['assets/app.js', 'text/javascript; charset=utf-8']], ['/assets/lab.js', ['assets/lab.js', 'text/javascript; charset=utf-8']], ['/assets/background.js', ['assets/background.js', 'text/javascript; charset=utf-8']], ['/assets/style.css', ['assets/style.css', 'text/css; charset=utf-8']], ['/assets/favicon.svg', ['assets/favicon.svg', 'image/svg+xml']]]);
-  for (const file of ['vendor/leaflet/leaflet.js','vendor/leaflet/leaflet.css','visitors.js','computer-labs.js','portfolio.js','honors.js','computer-labs.css','portfolio.css','honors.css','journey-basemap.js','journey-map.js','journeys.js','journeys.css','field-labs.js','research-desk.js','explore.css', 'topic-model.js', 'community.js', 'community.css', 'award-model.js', 'deadline-model.js', 'deadline-desk.js', 'deadline-desk.css', 'research-model.js', 'research-hub.js', 'research-hub.css', 'site-polish.js', 'site-polish.css', 'mobile.css']) allowed.set('/assets/' + file, ['assets/' + file, file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8']);
+  for (const file of ['vendor/leaflet/leaflet.js','vendor/leaflet/leaflet.css','visitors.js','computer-labs.js','portfolio.js','honors.js','computer-labs.css','portfolio.css','honors.css','journey-basemap.js','journey-map.js','journeys.js','journeys.css','field-labs.js','research-desk.js','explore.css', 'topic-model.js', 'community.js', 'community.css', 'award-model.js', 'deadline-model.js', 'deadline-desk.js', 'deadline-desk.css', 'research-model.js', 'research-hub.js', 'research-hub.css', 'site-polish.js', 'site-polish.css', 'mobile.css', 'site-content.js', 'editions.css', 'editions.js', 'geometry.js', 'vendor/three/three.module.min.js']) allowed.set('/assets/' + file, ['assets/' + file, file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8']);
+  for(const [url,file] of pages){
+    allowed.set(url,[file,'text/html; charset=utf-8']);
+    allowed.set('/'+file,[file,'text/html; charset=utf-8']);
+  }
+  allowed.set('/sitemap.xml',['sitemap.xml','application/xml']);
   allowed.set('/assets/avatar.jpg', ['assets/avatar.jpg', 'image/jpeg']);
   allowed.set('/downloads/embodied-training-lab.zip', ['downloads/embodied-training-lab.zip', 'application/zip']);
   const projectMedia = path.join(root, 'assets', 'projects');

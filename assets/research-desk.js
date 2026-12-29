@@ -6,7 +6,17 @@
   const categoryName=id=>catalog.categories.find(c=>c.id===id)?.name||id;
   const typeName=type=>type==='journal'?'期刊':'会议';
   const name=venue=>venue.abbr||venue.name;
-  const officialLink=id=>{const row=reference.records.find(r=>r.venueId===id);return row?`<a href="${esc(row.sourceUrl)}" target="_blank" rel="noopener noreferrer">官网 / 征稿指南 ↗</a>`:'';};
+  function officialLink(id){
+    const rows=reference.records.filter(r=>r.venueId===id);
+    if(!rows.length)return '<small class="venue-status-note">尚未收录投稿指南</small>';
+    const now=Date.now();
+    rows.sort((a,b)=>Number(b.mode==='rolling')-Number(a.mode==='rolling')||window.DeadlineModel.compare(a,b,now));
+    return `<div class="venue-dates">${rows.map(r=>{
+      const status=window.DeadlineModel.state(r,now);
+      const label=r.mode==='rolling'?'常规投稿':r.mode==='pending'?'日期待核对':r.localDateTime.slice(0,10)+(status==='expired'?' · 已截止':'');
+      return `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener noreferrer"><b>${label}</b> ${esc(r.title.split(' · ').at(-1))} ↗</a>`;
+    }).join('')}</div>`;
+  }
   const indexLink=venue=>venue.url?`<a href="${esc(venue.url)}" target="_blank" rel="noopener noreferrer">目录文献索引 ↗</a>`:'<span class="venue-publisher">目录未提供网址</span>';
   const checklist=['范围与近期论文相符','已核对当届官网或作者指南','已核对截稿时间及其时区','已核对匿名、预印本与重复投稿政策','已核对篇幅、版式与费用','已与合作者确认署名和时间安排'];
   const storageKey='william-venue-preparation-v1';
@@ -31,11 +41,11 @@
     const status=text=>$('#venue-status').textContent=text;
     function filters(){return {q:$('#venue-search').value.trim(),category:$('#venue-category').value,rank:$('#venue-rank').value,type:$('#venue-type').value,savedOnly:$('#venue-saved-only').checked};}
     function matches(v,f){const text=[v.abbr,v.name,v.publisher,categoryName(v.categoryId)].join(' ').toLowerCase();return(!f.category||v.categoryId===f.category)&&(!f.rank||v.rank===f.rank)&&(!f.type||v.type===f.type)&&(!f.savedOnly||saved.has(v.id))&&f.q.toLowerCase().split(/\s+/).every(term=>text.includes(term));}
-    function paintComparison(){const venues=[...comparison].map(id=>byId.get(id));$('#venue-comparison').innerHTML=venues.length?`<div class="section-heading"><h2>候选对比 <small>最多 3 项</small></h2></div><div class="venue-compare-grid">${venues.map(v=>`<article><span class="venue-badge">${v.rank} · ${typeName(v.type)}</span><h3>${esc(name(v))}</h3><p>${esc(v.name)}</p><dl><div><dt>方向</dt><dd>${esc(categoryName(v.categoryId))}</dd></div><div><dt>出版社 / 组织</dt><dd>${esc(v.publisher||'目录未注明')}</dd></div></dl>${indexLink(v)}<button type="button" data-venue-compare="${v.id}">移出对比</button></article>`).join('')}</div>`:'';}
+    function paintComparison(){const venues=[...comparison].map(id=>byId.get(id));$('#venue-comparison').innerHTML=venues.length?`<div class="section-heading"><h2>候选对比 <small>最多 3 项</small></h2></div><div class="venue-compare-grid">${venues.map(v=>`<article><span class="venue-badge">${v.rank} · ${typeName(v.type)}</span><h3>${esc(name(v))}</h3><p>${esc(v.name)}</p><dl><div><dt>方向</dt><dd>${esc(categoryName(v.categoryId))}</dd></div><div><dt>出版社 / 组织</dt><dd>${esc(v.publisher||'目录未注明')}</dd></div></dl>${officialLink(v.id)}${indexLink(v)}<button type="button" data-venue-compare="${v.id}">移出对比</button></article>`).join('')}</div>`:'';}
     function paintResults(){
       const f=filters(),rows=catalog.venues.filter(v=>matches(v,f));page=Math.min(page,Math.max(0,Math.ceil(rows.length/pageSize)-1));
       $('#venue-count').textContent=`${rows.length} 条匹配 · 我的候选 ${saved.size} 项`;
-      $('#venue-results').innerHTML=rows.slice(page*pageSize,(page+1)*pageSize).map(v=>`<article class="venue-card"><div class="venue-card-meta"><span class="venue-badge">${v.rank} · ${typeName(v.type)}</span><span>${esc(categoryName(v.categoryId))}</span></div><h2>${esc(name(v))}</h2><p>${esc(v.name)}</p><span class="venue-publisher">${esc(v.publisher||'目录未注明出版方')}</span>${v.note?`<p class="venue-entry-note">${esc(v.note)}</p>`:''}<div class="venue-card-links">${officialLink(v.id)}${indexLink(v)}<a href="#/notebook?venue=${v.id}">对应 DDL / 投稿记事 ↗</a><button type="button" data-venue-save="${v.id}" aria-pressed="${saved.has(v.id)}">${saved.has(v.id)?'已加入候选':'加入候选'}</button><button type="button" data-venue-compare="${v.id}" aria-pressed="${comparison.has(v.id)}">${comparison.has(v.id)?'移出对比':'对比'}</button><button type="button" data-venue-plan="${v.id}">准备笔记</button><a href="#/community?topic=${encodeURIComponent('venue:'+v.id)}">交流这个场所 ↗</a></div></article>`).join('')||'<p class="venue-empty">没有匹配记录。试试调整方向、推荐类别或关键词；目录未收录不表示场所没有学术价值。</p>';
+      $('#venue-results').innerHTML=rows.slice(page*pageSize,(page+1)*pageSize).map(v=>`<article class="venue-card"><div class="venue-card-meta"><span class="venue-badge">${v.rank} · ${typeName(v.type)}</span><span>${esc(categoryName(v.categoryId))}</span></div><h2>${esc(name(v))}</h2><p>${esc(v.name)}</p><span class="venue-publisher">${esc(v.publisher||'目录未注明出版方')}</span>${v.note?`<p class="venue-entry-note">${esc(v.note)}</p>`:''}${officialLink(v.id)}<div class="venue-card-links">${indexLink(v)}<a href="#/notebook?venue=${v.id}">对应 DDL / 投稿记事 ↗</a><button type="button" data-venue-save="${v.id}" aria-pressed="${saved.has(v.id)}">${saved.has(v.id)?'已加入候选':'加入候选'}</button><button type="button" data-venue-compare="${v.id}" aria-pressed="${comparison.has(v.id)}">${comparison.has(v.id)?'移出对比':'对比'}</button><button type="button" data-venue-plan="${v.id}">准备笔记</button><a href="#/community?topic=${encodeURIComponent('venue:'+v.id)}">交流这个场所 ↗</a></div></article>`).join('')||'<p class="venue-empty">没有匹配记录。试试调整方向、推荐类别或关键词；目录未收录不表示场所没有学术价值。</p>';
       $('#venue-page').textContent=`${rows.length?page+1:0} / ${Math.ceil(rows.length/pageSize)} 页`;
       $('[data-venue-page="prev"]').disabled=page===0;$('[data-venue-page="next"]').disabled=(page+1)*pageSize>=rows.length;
       const query=new URLSearchParams();for(const key of ['q','category','rank','type'])if(f[key])query.set(key,f[key]);history.replaceState(null,'','#/venues'+(query.size?'?'+query:''));

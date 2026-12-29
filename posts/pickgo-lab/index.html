@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从底盘与机械臂的搬运流程出发，整理一个可离线演示、支持Python与MCP共用场景，并能验证原视觉函数的轻量项目。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>PickGo Lab实践：用浏览器、Python和MCP串起机器人搬运仿真 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/pickgo-lab/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="PickGo Lab实践：用浏览器、Python和MCP串起机器人搬运仿真 — Williamtym">
+  <meta property="og:description" content="从底盘与机械臂的搬运流程出发，整理一个可离线演示、支持Python与MCP共用场景，并能验证原视觉函数的轻量项目。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/pickgo-lab/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-camera-test-stream.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"PickGo Lab实践：用浏览器、Python和MCP串起机器人搬运仿真 — Williamtym","description":"从底盘与机械臂的搬运流程出发，整理一个可离线演示、支持Python与MCP共用场景，并能验证原视觉函数的轻量项目。","url":"https://williamtymhuabian.github.io/personal-site/posts/pickgo-lab/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-camera-test-stream.png","headline":"PickGo Lab实践：用浏览器、Python和MCP串起机器人搬运仿真","datePublished":"2026-10-17","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/pickgo-lab">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>PickGo Lab实践：用浏览器、Python和MCP串起机器人搬运仿真</h1><time>2026-10-17</time></header><div class="article-body"><p>本文记录2026-10-17的搬运仿真实践。后续的RGB摄像头接入另记在<a href="https://williamtymhuabian.github.io/personal-site/#/post/pickgo-lab-camera" target="_blank" rel="noopener noreferrer">摄像头与深度开发实践</a>，两篇分别说明各自阶段的功能与验证范围。</p>
+<p>如果要验证一个“移动到目标附近、抓取物体、运输并投放”的机器人流程，除了看最终动画，还需要知道：动作推进到了哪一步，暂停后能否继续，不同控制入口看到的状态是否一致，以及视觉函数到底输出了什么。</p>
+<p>PickGo Lab把这些环节放进一个轻量环境：浏览器显示底盘与机械臂运动学仿真，本机Python服务持有场景，MCP提供工具入口，视觉页面单独检查原检测函数的输入输出。</p>
+<p>项目地址：<a href="https://github.com/williamtymhuabian/pickgo-lab" target="_blank" rel="noopener noreferrer">williamtymhuabian/pickgo-lab</a>。</p>
+<p>当前项目适合学习和验证任务流程、初步几何可达性及接口联调。自动搬运使用简化场景中的几何位置；视觉检测可以单独验证，尚未接入搬运动作的反馈闭环。下面按实际运行方式介绍。</p>
+<h2 id="section-1">一、先跑起来：离线演示与共享仿真</h2>
+<p>最简单的体验方式，是下载项目后用现代浏览器打开根目录的<code>index.html</code>。这个页面可以单文件离线运行，无需安装Python、Node.js或npm依赖。</p>
+<p>页面中可以选择红、蓝、黄方块，观察机械臂取物、托盘固定、底盘绕障运输和投放流程，也可以手动调姿、暂停、继续、停止和导出状态。</p>
+<p>如果希望网页、Python脚本和MCP客户端控制同一个场景，则需要运行本机服务。先准备Python 3.10+ 和Node.js 18+，再执行：</p>
+<pre><code class="language-bash">git clone https://github.com/williamtymhuabian/pickgo-lab.git
+cd pickgo-lab
+python -B app.py</code></pre>
+<p>浏览器打开<a href="http://127.0.0.1:8767/" target="_blank" rel="noopener noreferrer">本机运动仿真页面</a>。服务仅监听本机地址，其他读者需要在自己的电脑上启动；这个地址不是公共在线演示。</p>
+<p>共享运动仿真不需要安装NumPy或OpenCV，也不需要执行<code>npm install</code>。视觉功能的依赖可以按需安装。</p>
+<p>如果默认端口被占用，可以运行<code>python -B app.py --port 8768</code>，并把浏览器和MCP配置中的端口一起改成8768。按Ctrl+C可以关闭服务。</p>
+<h2 id="section-2">二、一个搬运任务怎样推进</h2>
+<p>运动核心在<code>simulator-core.js</code>中，包含简化四轴机械臂与差速底盘模型、正逆运动学、底盘A* 寻路，以及任务状态机。</p>
+<p>一段搬运任务会经过取物、放置到托盘、收臂、移动、再次取物、投放和收拢等动作。把这些动作组织成状态机，便于观察中间状态，也能处理重复启动、暂停和取消。</p>
+<ul>
+<li><code>RUNNING</code>：任务正在推进。</li>
+<li><code>PAUSED</code>：暂停，保持当前位置，之后可以继续。</li>
+<li><code>SUCCEEDED</code>：后置条件校验通过，目标已投放且机械臂已收拢。</li>
+<li><code>FAILED</code>：任务执行或后置条件校验失败。</li>
+<li><code>CANCELED</code>：任务被停止，保留当前物体状态。</li>
+</ul>
+<p>这里需要区分“停止”和“重置”。停止会保留当前状态；重置才恢复初始场景。持物过程中停止任务，不能直接假定物体已经回到原位。</p>
+<p>底盘路径规划使用A*，并按障碍膨胀后的间隙检查路径；运动中也有收臂互锁和底盘碰撞边界检查。机械臂仍是简化运动学模型，没有完整的机械臂碰撞检测，也不计算抓取力、摩擦和惯性。</p>
+<h2 id="section-3">三、让网页、Python与MCP使用同一份状态</h2>
+<p>项目中的控制链路可以概括为：</p>
+<pre><code class="language-text">网页操作 ───────────────────────→ app.py
+Python 脚本 → utils.py ─────────→ app.py
+MCP 客户端 → mcp_server.py
+                    ↓
+                 utils.py ─────→ app.py
+                                    ↓
+                           simulator-worker.cjs
+                                    ↓
+                            simulator-core.js</code></pre>
+<p>默认共享模式下，<code>app.py</code>持有仿真进程，网页、Python动作函数和MCP入口读取同一场景的状态。</p>
+<p><code>instance_id</code>用来区分场景实例，<code>task_id</code>用来区分某一次搬运。发起任务后，接口会立即返回任务标识，再通过<code>get_robot_state</code>查询运行结果。</p>
+<p>任务标识也用于避免误判：如果查询时<code>task_id</code>已经改变或清空，说明原任务可能被重置或替换，不能据此宣布原任务成功。</p>
+<p>在共享模式下，关闭网页或断开MCP客户端，不会取消已经被服务接收的任务。需要停止时，应显式调用停止操作。</p>
+<p>如果只想用Python调用项目动作，可以先启动<code>app.py</code>，再打开第二个终端执行现成示例：</p>
+<pre><code class="language-bash">python -B examples/pick_and_send.py</code></pre>
+<p>这个示例展示了初始化、启动红色目标搬运、按任务标识查询结果，以及超时或中断时停止对应任务的处理。</p>
+<h2 id="section-4">四、MCP接入：把动作作为工具暴露出来</h2>
+<p>PickGo Lab提供轻量的stdio MCP服务。下面是常见<code>mcpServers</code>配置形式，脚本路径需要替换成你自己电脑上的项目绝对路径：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;pickgo-lab&quot;: {
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [
+        &quot;-B&quot;,
+        &quot;C:/projects/pickgo-lab/mcp_server.py&quot;,
+        &quot;--server-url&quot;,
+        &quot;http://127.0.0.1:8767&quot;
+      ]
+    }
+  }
+}</code></pre>
+<p>先运行<code>app.py</code>，再让客户端启动<code>mcp_server.py</code>。不同客户端的配置位置可能不同；仓库提供的是服务入口和配置示例，不能把这份JSON当作所有客户端通用的安装步骤。</p>
+<p>当前可用工具包括：</p>
+<ul>
+<li><code>get_capabilities</code>：读取当前仿真能力和限制。</li>
+<li><code>get_robot_state</code>：查询场景与任务状态。</li>
+<li><code>grab_and_send</code>：启动指定目标的搬运任务。</li>
+<li><code>pause_task</code>、<code>resume_task</code>、<code>stop_task</code>：管理任务生命周期。</li>
+<li><code>reset_scene</code>：恢复初始场景。</li>
+<li><code>det_color</code>：对传入图像运行原视觉检测函数。</li>
+</ul>
+<p>例如，<code>grab_and_send</code>的工具参数可以是：</p>
+<pre><code class="language-json">{
+  &quot;target&quot;: &quot;blue&quot;,
+  &quot;speed&quot;: 3
+}</code></pre>
+<p>目标支持<code>red</code>、<code>blue</code>、<code>yellow</code>，速度支持1、3、6。启动成功后要继续查询状态，不能把“工具调用已返回”当作“物体已搬运完成”。通信失败时也不自动重发动作，应先查询当前状态。</p>
+<p>当前服务实现经典MCP的stdio/tools子集，不是完整MCP实现。<code>task_id</code>是本项目的业务字段，不代表支持MCP tasks扩展；本机<code>/api/*</code>接口也不是MCP HTTP传输端点。具体范围见仓库的<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/main/docs/mcp.md" target="_blank" rel="noopener noreferrer">MCP接入说明</a>。</p>
+<p>另有<code>--standalone</code>模式，会建立独立场景；它与已经打开的网页不是同一个场景。需要网页与工具同步时，使用前面的共享模式。</p>
+<h2 id="section-5">五、视觉验证：复用原函数，单独检查输入输出</h2>
+<p>如果需要视觉功能，在项目目录安装可选依赖后启动服务：</p>
+<pre><code class="language-bash">python -m pip install -r requirements.txt
+python -B app.py</code></pre>
+<p>然后打开<a href="http://127.0.0.1:8767/vision.html" target="_blank" rel="noopener noreferrer">本机视觉验证页面</a>。</p>
+<p>页面支持合成RGB-D测试图、本地RGB图片、目标颜色与位置变化，以及无目标、无效深度等情况。输出包括检测框、中心、像素偏差、原始矩形角度和有效深度。</p>
+<p>项目复用<code>legacy/utils.py</code>中的<code>det_color</code>、<code>det_rect</code>和<code>col_dict_daylight_shelf_1</code>。适配层通过AST白名单提取指定定义，不导入整个原模块，避免触发原工程的ROS、串口或机器人初始化。</p>
+<p>原文件按字节保留，来源清单记录了SHA256，测试也会检查一致性。原代码与新实现的范围在README中分别说明，原始代码的归属沿用源项目。</p>
+<p>视觉验证当前使用可控二维RGB-D输入，没有生成三维场景的真实相机投影，也没有把检测结果用于自动搬运闭环。没有有效深度时，接口不会补造距离。这样可以先把函数本身的行为检查清楚，再讨论后续系统集成。</p>
+<h2 id="section-6">六、如何验证这个项目</h2>
+<p>本篇对应2026-10-17的测试记录，当时共有27项测试通过，分为运动核心、视觉接口和MCP／共享状态集成三组。后续增加摄像头功能后的测试范围见另一篇实践记录。</p>
+<pre><code class="language-bash">node tests/simulation.test.cjs
+python -B tests/test_vision.py
+python -B tests/test_mcp.py</code></pre>
+<ul>
+<li>运动测试9项：检查正逆运动学、绕障、三种目标搬运、互锁、暂停和取消等。</li>
+<li>视觉测试9项：检查颜色、中心、角度、有效深度、空轮廓和原文件完整性等。</li>
+<li>MCP与集成测试9项：检查协议握手、工具参数、任务生命周期、本机接口，以及网页与MCP共用状态等。</li>
+</ul>
+<p>这些测试验证的是当前程序的行为，不代表实体机器人上的效果。实际运行环境、边界条件和硬件接入仍需分别验证。</p>
+<h2 id="section-7">七、当前阶段与后续方向</h2>
+<p>这一版把离线演示、共享控制和视觉函数验证整理到了同一个项目中，方便分别运行、观察和复现。原生厂家SDK、ROS工程和真实设备后端没有包含在这个轻量仓库里。</p>
+<p>后续可以继续探索三件事：生成与三维场景一致的相机投影；让检测结果参与搬运反馈；在完善模型、限制和状态校验后，通过独立后端接入真实设备。这些属于后续工作，当前版本尚未实现。</p>
+<p>第一次使用可以先打开离线页面，观察任务状态，再启动本机共享服务。遇到问题时，保留输入、操作顺序和任务标识，会比只看最终动画更容易定位。</p>
+<p>源码与运行说明：<a href="https://github.com/williamtymhuabian/pickgo-lab" target="_blank" rel="noopener noreferrer">PickGo Lab</a>。</p></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

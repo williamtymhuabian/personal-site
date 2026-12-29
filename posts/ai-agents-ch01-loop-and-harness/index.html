@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="逐步解释观察、动作、工具循环与 Harness，拆解脚本策略和反馈机制，配合实际运行输出、失败轨迹及分层练习建立 Agent 入门框架。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>AI Agent 共读①：从工具循环到可靠执行，读懂 Agent 与 Harness — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch01-loop-and-harness/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI Agent 共读①：从工具循环到可靠执行，读懂 Agent 与 Harness — Williamtym">
+  <meta property="og:description" content="逐步解释观察、动作、工具循环与 Harness，拆解脚本策略和反馈机制，配合实际运行输出、失败轨迹及分层练习建立 Agent 入门框架。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch01-loop-and-harness/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"AI Agent 共读①：从工具循环到可靠执行，读懂 Agent 与 Harness — Williamtym","description":"逐步解释观察、动作、工具循环与 Harness，拆解脚本策略和反馈机制，配合实际运行输出、失败轨迹及分层练习建立 Agent 入门框架。","url":"https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch01-loop-and-harness/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png","headline":"AI Agent 共读①：从工具循环到可靠执行，读懂 Agent 与 Harness","datePublished":"2026-10-22","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/ai-agents-ch01-loop-and-harness">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>AI Agent 共读①：从工具循环到可靠执行，读懂 Agent 与 Harness</h1><time>2026-10-22</time></header><div class="article-body"><p>学习版修订：2026年10月24日。</p>
+<p>一个聊天模型能写出操作步骤，一个 Agent 系统还需要真的执行步骤、看到结果，并知道什么时候该停止。理解这层差别，比先记住一串框架名称更有用。</p>
+<p>这篇是《深入理解 AI Agent：设计原理与工程实践》的第一篇共读笔记。阅读依据是李博杰所著 PDF v1.3（2026-07-30），第1章“AI Agent 入门”，书内第7—27页，对应 PDF 第15—35页。本文以自己的语言重新组织知识，并补充原创练习；不是原书转载，也不替代原书。</p>
+<p>读完后，试着回答三个问题：模型做了什么，外围程序做了什么，系统凭什么判断任务已经完成？</p>
+<h2 id="section-1">先把一个任务拆开来看</h2>
+<p>这次学习可以分三步：先画出“目标—观察—动作—结果”的关系，再运行离线循环，最后为失败和停止写出判断条件。初学时不必先安装 Agent 框架；能在纸上解释一条轨迹，才容易看懂框架替你做了什么。</p>
+<p>这里把 observation 叫作“观察”，把 action 叫作“动作”，把 trajectory 叫作“轨迹”。观察不只是一张图片，也可以是检索结果、文件内容或执行错误；动作不只是真实机械运动，也包括查询、计算和提交工具请求。轨迹把这些事件按顺序关联起来，保留决策时实际可见的依据。</p>
+<p>假设要做一个“学习资料助手”：收到“解释工具循环”后，先查找已有笔记，再给出有依据的解释。</p>
+<ul>
+<li>模型或决策模块负责选择下一步：先查询，还是已经有足够信息可以回答。</li>
+<li>上下文提供这一步能看到的材料：用户问题、查询结果、之前的操作及当前约束。</li>
+<li>工具负责可执行能力：在资料中查询，而不是凭空声称已经查过。</li>
+</ul>
+<p>原书用“LLM + 上下文 + 工具”建立现代 Agent 的概念框架。这里的加号表达的是组件之间的配合，不是一个严格的数学等式，也不表示只要把三个模块摆在一起就能获得可靠自主性。</p>
+<p>可以用两个问题检查系统边界：它能看到什么，它实际能够做什么？缺少当前文档，模型就可能不知道资料里写了什么；没有查询工具，它也无法靠一句“我去查一下”访问资料。模型已经知道如何查询，和系统确实给了它查询能力，是不同层次的问题。</p>
+<p>扩大能力时仍要按任务选择。资料助手先有只读查询就够了；支付、删除和发送信息等操作需要另外设计权限与验证，不能从“有一个通用执行工具”推导出“所有操作都已获准”。</p>
+<h2 id="section-2">工具调用为什么是一个循环</h2>
+<p>一次工具调用可以按四个阶段观察：选择工具及参数，运行工具，追加结构化结果，再决定是否继续。</p>
+<p>例如，决策模块输出“查询主题：工具循环”，外围程序检查这个工具是否存在、参数是否合法，然后执行查询。返回“找到了这段解释”后，决策模块才有新的证据可以用于回答。</p>
+<p>工具声明不是工具实现。模型生成一个名字，不会让函数自动运行；函数执行失败，也不能因为模型说“成功了”就当作成功。程序应当把真实结果或错误反馈给后续决策。</p>
+<p>这里讨论的是可观察的动作与反馈。理解循环并不要求展示模型内部的思维链；真正需要留下的是调用了什么、输入是什么、结果是什么，以及完成条件有没有被满足。</p>
+<p>如果任务总是同样的固定步骤，直接写工作流通常更容易测试。如果每一步都必须根据新证据调整，再考虑动态决策。工作流和 Agent 也可以组合：外层固定重要流程，局部允许探索。</p>
+<h2 id="section-3">把一次任务完整走通：查到资料以后为什么还没结束？</h2>
+<p>给学习助手的需求是：“解释工具循环，给出资料依据；没有依据时说明缺口。”这个需求同时包含内容目标和完成条件。它不要求助手改写资料，更不要求它把结果发布出去。</p>
+<p>第一步，系统准备初始观察：问题、可用工具、资料版本与输出约定。此时模型还没有看见查询结果。如果它立即回答，答案可能碰巧正确，但无法证明已经按要求查询了指定资料。</p>
+<p>第二步，决策模块选择查询。选择的结果应能被运行时读取，例如工具名与参数。运行时再检查这个能力是否存在、输入是否有效，以及任务是否允许这个动作。模型负责提出动作，运行时负责让合法动作产生真实结果。</p>
+<p>第三步，查询返回后，必须把“找到了什么”或“为什么没找到”加入当前轨迹。下一次决策才能区分成功、空结果和执行错误。空结果表示没有命中，执行错误可能表示资料服务不可用，这两种情况的后续处理不一定相同。</p>
+<p>第四步，系统检查完成条件。这里需要的是有依据的解释；“工具调用成功”只是一个中间事实，“任务完成”还要求解释确实使用并准确表达了返回材料。如果查询没有结果，清楚报告缺口也可以是符合任务约定的结束。</p>
+<p>把这个过程写成一个概念模型，能更容易发现错误发生在哪一层：</p>
+<pre><code class="language-text">当前可见历史 h_t → 决策模块选择动作 a_t
+运行时检查 a_t → 工具或环境产生结果 o_(t+1)
+把动作及结果追加到历史 → 判断完成、继续或停止</code></pre>
+<p>这里的下标表示事件顺序，不是代码中的固定 API。真实环境的完整状态通常比观察更多：助手可能只查到了部分文档，机器人也可能看不到被遮挡的物体。因此，Agent 应依据自己实际取得的证据决策，而不是假装知道整个世界。</p>
+<h3 id="section-4">固定工作流、动态决策与重新规划</h3>
+<p>如果需求总是“读取文件、计算总数、输出报表”，步骤明确、输入稳定，固定工作流就能完成。若检索失败后要选择换关键词、换资料源或报告缺口，才出现根据反馈调整动作的必要。</p>
+<p>这种动态性也可以只出现在局部：先用固定流程验证输入，让决策模块选择查询方式，再用确定性检查核对输出。没有必要为了称为 Agent，就让本来可精确执行的步骤也自由发挥。</p>
+<p>任务越长，局部成功越容易被误认为整体完成。一个合理的中间状态是“资料已找到，解释待核对”，而不是把所有阶段压成一个 <code>success</code>。这也为第二章的显式状态管理留下接口。</p>
+<h2 id="section-5">离线练习的运行与代码导读</h2>
+<p>下面的小实验不接任何模型服务，不需要 API Key 或 GPU。它用脚本决策器代替 LLM，目的只是把“执行”和“回传结果”的区别做成可观察行为。它不是模型推理能力实验，也不复现原书的模型消融结果。</p>
+<p>把下面代码保存为 <code>agent_loop.py</code>，使用 Python 3.10 或以上运行 <code>python agent_loop.py</code>。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Original offline teaching demo. The scripted policy is NOT an LLM.&quot;&quot;&quot;
+import json
+
+TOPICS = {
+    &quot;工具循环&quot;: &quot;决策、执行工具、回传结果，再依据结果决定下一步。&quot;,
+    &quot;上下文工程&quot;: &quot;为当前任务组织规则、证据、历史和状态。&quot;,
+}
+
+
+def lookup_topic(topic):
+    if not isinstance(topic, str) or len(topic) &gt; 40:
+        raise ValueError(&quot;主题需要是40字以内的字符串&quot;)
+    return {&quot;topic&quot;: topic, &quot;found&quot;: topic in TOPICS,
+            &quot;text&quot;: TOPICS.get(topic, &quot;未找到，不能据此编造解释。&quot;)}
+
+
+TOOLS = {&quot;lookup_topic&quot;: lookup_topic}
+
+
+def scripted_policy(messages):
+    # A deterministic stand-in makes the feedback mechanism observable offline.
+    if messages[-1][&quot;role&quot;] == &quot;tool&quot;:
+        result = json.loads(messages[-1][&quot;content&quot;])
+        return {&quot;kind&quot;: &quot;final&quot;, &quot;text&quot;: result[&quot;text&quot;]}
+    return {&quot;kind&quot;: &quot;tool&quot;, &quot;name&quot;: &quot;lookup_topic&quot;,
+            &quot;arguments&quot;: {&quot;topic&quot;: &quot;工具循环&quot;}, &quot;call_id&quot;: &quot;lookup-1&quot;}
+
+
+def run_agent(feedback=True, max_turns=3):
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;解释工具循环&quot;}]
+    trace = []
+    for turn in range(1, max_turns + 1):
+        action = scripted_policy(messages)
+        trace.append({&quot;turn&quot;: turn, &quot;kind&quot;: action[&quot;kind&quot;]})
+        if action[&quot;kind&quot;] == &quot;final&quot;:
+            return {&quot;status&quot;: &quot;done&quot;, &quot;answer&quot;: action[&quot;text&quot;], &quot;trace&quot;: trace}
+        tool = TOOLS.get(action[&quot;name&quot;])
+        if tool is None:
+            return {&quot;status&quot;: &quot;blocked&quot;, &quot;trace&quot;: trace}
+        messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;tool_call&quot;: action})
+        result = tool(**action[&quot;arguments&quot;])
+        if feedback:
+            messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;call_id&quot;: action[&quot;call_id&quot;],
+                             &quot;content&quot;: json.dumps(result, ensure_ascii=False)})
+    return {&quot;status&quot;: &quot;max_turns&quot;, &quot;trace&quot;: trace}
+
+
+if __name__ == &quot;__main__&quot;:
+    for label, enabled in [(&quot;有反馈&quot;, True), (&quot;不回传结果&quot;, False)]:
+        print(label, json.dumps(run_agent(enabled), ensure_ascii=False))</code></pre>
+<h3 id="section-6">一次正常运行的输出</h3>
+<p>下面是配套脚本本次实际运行的输出，输入为程序内明确构造的教学数据。</p>
+<pre><code class="language-text">有反馈 {&quot;status&quot;: &quot;done&quot;, &quot;answer&quot;: &quot;决策、执行工具、回传结果，再依据结果决定下一步。&quot;, &quot;trace&quot;: [{&quot;turn&quot;: 1, &quot;kind&quot;: &quot;tool&quot;}, {&quot;turn&quot;: 2, &quot;kind&quot;: &quot;final&quot;}]}
+不回传结果 {&quot;status&quot;: &quot;max_turns&quot;, &quot;trace&quot;: [{&quot;turn&quot;: 1, &quot;kind&quot;: &quot;tool&quot;}, {&quot;turn&quot;: 2, &quot;kind&quot;: &quot;tool&quot;}, {&quot;turn&quot;: 3, &quot;kind&quot;: &quot;tool&quot;}]}</code></pre>
+<p>正常模式下，第一轮调用查询，第二轮读到结果并结束；不回传工具结果时，脚本策略会重复查询，到第三轮被轮次上限停止。第二种情况不是模型“变笨”的证据：这是我们明确写进脚本策略的行为，用来演示缺少反馈时循环会怎样失去推进依据。</p>
+<p>本次代码检查的结果是：有反馈返回 <code>done</code>，轨迹为 <code>tool → final</code>；关闭反馈返回 <code>max_turns</code>，轨迹为三次 <code>tool</code>。这是离线教学程序的执行结果，不能换算成真实 Agent 的成功率或成本收益。</p>
+<p>建议做两个改动：把查询主题改成不存在的名字，观察“未找到”和编造答案有什么差别；再把 <code>max_turns</code> 改成1，观察预算不足如何改变结果。改变程序之后重新运行，记录自己的输出。</p>
+<h3 id="section-7">逐步读懂代码</h3>
+<p>先用自己的话复述程序里的三个角色。<code>scripted_policy</code> 读取最后一条消息，决定查资料还是返回答案；<code>TOOLS</code> 把工具名映射到真正的 Python 函数；<code>run_agent</code> 负责调度、回传和停止。它们合起来才构成可运行的循环。</p>
+<p><code>messages</code> 是本次决策可读的历史，<code>trace</code> 是便于观察执行顺序的简化日志。两者不是同一份数据：轨迹里只保存轮次和动作种类，不能用它恢复完整问题、调用参数和工具输出。若要断点续跑，需要另外持久化足够的任务状态。</p>
+<p>关闭 <code>feedback</code> 时，工具其实仍然执行了，只是结果没有加入 <code>messages</code>。脚本策略下一轮仍看不到工具消息，于是再次查询。这个细节说明：运行时已经知道一件事，不等于决策模块也已经拿到它。</p>
+<p>还有两个容易看漏的边界。第一，<code>max_turns</code> 限制的是决策轮次，不是墙钟时间，单次工具卡住仍可能很久；第二，遇到未知工具会返回 <code>blocked</code>，但函数内部的参数异常在这个最小实现中仍会直接抛出。把所有失败都描述成“Agent 已处理”，会掩盖它还缺少哪些工程能力。</p>
+<h2 id="section-8">Harness：围绕能力建立可验证的执行环境</h2>
+<p>第一章的另一条主线是 Harness。可以把它理解为模型外围负责组织信息、限制动作、检查结果和处理失败的工程部分。</p>
+<p>在这个小例子里，工具注册表限制了可以调用的能力；参数检查拒绝不符合约定的输入；轮次上限让循环能终止；执行轨迹帮助检查程序确实做了什么。这些是 Harness 的最小影子，还远不是完整的生产实现。</p>
+<p>真实系统还需要超时、异常处理、资源预算、持久状态、权限边界和验证逻辑。对于有副作用的工具，还要考虑重复执行：同一个动作因为重试运行两次，会不会产生两次扣款或重复发送？这类问题需要幂等设计或外部事务保证，不能只靠提示词提醒。</p>
+<p>验证也应该落在任务本身。资料助手回答完一句话，并不代表所有要求都满足；如果任务要求“给出来源”，就应检查来源确实存在且支持相应解释。如果不具备必要信息，明确说明缺口，往往比反复调用同一个工具更合理。</p>
+<h2 id="section-9">三种“学习”不要混在一起</h2>
+<p>在对话里补充示例，可以改变当前任务中的输出，这属于上下文适应。把经验写成以后会被读取的文档或规则，改变的是外部资料。通过训练修改模型权重，则是参数更新。</p>
+<p>它们都可能让后续表现发生变化，但持续时间、成本和验证方式不同。一次对话中的纠正，不等于模型已经永久学会；保存了文件，也不等于下一次一定会检索并正确使用它。</p>
+<p>对自己的学习也可以采用类似区分：看过概念、写过笔记、独立跑过练习，留下的证据不同。方向榜只记录自己确认过的学习条目，不把“页面里有两篇文章”自动等同于“我已经掌握两章”。</p>
+<h2 id="section-10">把这次阅读变成下一步问题</h2>
+<p>如果更关心行动如何选择，可以继续看<a href="#/research?direction=rd-011">智能体规划与长程任务执行</a>；如果更关心工具接口，可以进入<a href="#/research?direction=rd-014">工具使用与自主研究智能体</a>；如果想研究什么时候才算完成，可以查看<a href="#/research?direction=rd-015">智能体评测与可靠性</a>；如果关心不可信内容怎样影响执行，可以进入<a href="#/research?direction=rd-031">提示注入与智能体安全</a>。</p>
+<p>一次可操作的学习记录可以写成：“我能区分模型生成调用请求与程序执行工具；离线程序有反馈时两轮结束，关掉反馈后触发轮次上限；接下来想验证模型在收到错误结果时能否换一种策略。”其中前半段是已经观察到的行为，最后一句是待验证假设。</p>
+<p>下一篇：<a href="#/post/ai-agents-ch02-context-engineering">AI Agent 共读②：把上下文变成可管理的信息系统</a>。也可以回到<a href="#/books?book=ai-agents-in-depth">推荐书目与章节索引</a>。</p>
+<h2 id="section-11">分层练习与参考判断</h2>
+<ol>
+<li>基础：先运行原脚本，再把 <code>max_turns</code> 设为1。应观察到有反馈的循环也会停在上限，因为查询之后还需要一次决策才能输出最终答案。</li>
+<li>进阶：把 <code>scripted_policy</code> 中写死的主题改为不存在的主题。只修改用户消息并不会改变查询目标，因为这个脚本没有真正理解用户输入。这个实验能帮助区分“输入变了”和“策略实际使用了输入”。</li>
+<li>拓展：让查询函数返回一个明确的错误状态，设计只重试一次、换查询或结束的规则。先写出三种预期轨迹，再修改程序，避免凭最后一句话判断是否恢复成功。</li>
+</ol>
+<p>自测一：为什么日志显示调用过工具，答案仍然可能没有依据？因为执行、结果回传、证据使用与结果核对是四个不同环节，任何一环缺失都可能造成断裂。</p>
+<p>自测二：设置更多轮次一定更好吗？不一定。预算增加只能提供更多尝试机会；若策略重复同一动作、缺少新观察，更多轮次只是更长的空转。</p>
+<p>自测三：在 VLA 中可以怎样对应这些角色？图像与语言属于观察，策略预测属于动作选择，控制器和环境负责执行，下一次传感器读数提供反馈。这里建立的是系统层面的对应关系，并不意味着文本工具循环可以直接替代机器人控制。</p>
+<p>本章完成时，留下三份材料即可：一条正常轨迹、一条失败或预算耗尽轨迹，以及你对停止原因的解释。后面每章都可以沿着这个小系统逐步增加能力。</p>
+<h2 id="section-12">原书定位与继续阅读</h2>
+<ul>
+<li>李博杰，《深入理解 AI Agent：设计原理与工程实践》，本地阅读版本 v1.3，第一章，书内第7—27页。本文概念导读依据该版本；在线版本可能已更新。</li>
+<li><a href="https://github.com/bojieli/ai-agent-book" target="_blank" rel="noopener noreferrer">作者原始项目与配套实验</a>。需要了解原书实验条件和实现时，以对应版本为准。</li>
+<li><a href="https://bojieli.github.io/ai-agent-book/" target="_blank" rel="noopener noreferrer">作者提供的在线阅读入口</a>。</li>
+</ul>
+<p>本文代码是独立编写的教学示例，未复制原书代码。欢迎一起运行、指出问题，也欢迎在留言中提供具体输入、实际输出和自己的解释。</p></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

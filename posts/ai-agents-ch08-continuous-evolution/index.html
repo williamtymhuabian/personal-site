@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从失败归因选择知识、指令、程序或参数更新，建立经验的适用条件、回归与回滚，逐步分析候选接纳代码并检查迁移和更新依赖。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>AI Agent 共读⑧：从保存经验到持续改进，中间还缺哪些步骤 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch08-continuous-evolution/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI Agent 共读⑧：从保存经验到持续改进，中间还缺哪些步骤 — Williamtym">
+  <meta property="og:description" content="从失败归因选择知识、指令、程序或参数更新，建立经验的适用条件、回归与回滚，逐步分析候选接纳代码并检查迁移和更新依赖。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch08-continuous-evolution/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"AI Agent 共读⑧：从保存经验到持续改进，中间还缺哪些步骤 — Williamtym","description":"从失败归因选择知识、指令、程序或参数更新，建立经验的适用条件、回归与回滚，逐步分析候选接纳代码并检查迁移和更新依赖。","url":"https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch08-continuous-evolution/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png","headline":"AI Agent 共读⑧：从保存经验到持续改进，中间还缺哪些步骤","datePublished":"2026-10-23","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/ai-agents-ch08-continuous-evolution">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>AI Agent 共读⑧：从保存经验到持续改进，中间还缺哪些步骤</h1><time>2026-10-23</time></header><div class="article-body"><p>学习版修订：2026年10月24日。</p>
+<p>把每次成功经历都写进记忆，系统就会越来越好吗？如果一次成功只是碰巧发生，或者依赖已经失效的规则，反复复用它反而可能让错误更稳定。</p>
+<p>本篇对应李博杰《深入理解 AI Agent：设计原理与工程实践》PDF v1.3 第8章“Agent 的持续进化”，书内第231—245页，对应 PDF 第239—253页。它把前面几章连在一起：从运行轨迹获得信号，形成候选更新，再通过验证决定能否影响以后的任务。</p>
+<p>延伸实践用 PickGo 深度缺失案例比较固定重试、观测诊断和历史经验复用，检验经验能否帮助下一次恢复。<a href="#/post/rsi-pickgo-failure-recovery">从 RSI 到 PickGo 的失败恢复</a></p>
+<h2 id="section-1">记住经历与学会策略之间还有一层推理</h2>
+<p>本章要掌握的不是“自动改写自己”这个动作，而是一个更新怎样获得进入未来任务的资格。可以先把运行、诊断、候选修改、验证和采用分成五步，每一步都有不同产物，不能用一份自我评价包办所有判断。</p>
+<p>第三章关心怎样找回用户和世界的信息；这一章进一步问，哪些经历能够支持“以后在这种条件下这样做”的策略。</p>
+<p>例如，一次检索失败后改用编号搜索成功了，可以保存这条轨迹。但要提炼出“编号类问题先查精确编号”，还需要检查成功是否确实来自查询方式，而不是同时换了数据源或碰巧命中缓存。</p>
+<p>有用的经验应包含触发条件、采取的动作、结果、证据和适用范围。仅留下“这种方法很好”很难验证，也容易被推广到不合适的任务。</p>
+<p>日志记录是原材料，跨案例比较、归因、验证和实际加载，才构成改进链路。一个新规则从未被检索到，即使文本写得正确，也不会改变行为。</p>
+<h2 id="section-2">经验可以落在四个不同位置</h2>
+<p>事实与背景可以写入知识；清楚、可语言化的行为约定可以写成指令或 Skill；稳定且适合确定执行的步骤可以固化为程序；需要更广泛内化的行为能力则可以考虑参数更新。</p>
+<p>这四种载体在成本、可解释性、回滚方式和生效条件上不同。修正一条过期知识，通常不必先训练模型；给固定计算补一个函数，也可能比再写一大段提示更清楚。</p>
+<p>选择位置之后，还要确认更新怎样激活：知识是否被检索、指令是否加载、代码路径是否实际运行、模型是否真换成了新版本。不要把“文件已经写好”当作整个闭环已经完成。</p>
+<h2 id="section-3">先形成候选，不让每次反馈直接改写线上行为</h2>
+<p>生产反馈可能混有错误归因、不可信输入或局部偏好。一个用户喜欢的输出，也未必符合其他用户的任务或必要边界。</p>
+<p>更容易追溯的做法是保留基线、提出候选、记录变更原因和证据，经过回归后再逐步采用。验证应覆盖新任务、原有任务、变化后的规则，以及必要的安全约束。</p>
+<p>“持续追加”尤其容易形成维护负担：旧规则与新规则并存，Skill 重复，提示不断膨胀。系统还需要合并、淘汰和重新验证，而不是把记忆容量增长当成能力增长。</p>
+<h2 id="section-4">同一个失败，为什么可能需要四种不同修复？</h2>
+<p>假设助手回答“最新计划是60分钟”，但用户实际已经改成20分钟。第一种可能是知识记录还没更新，此时应该修资料与索引；第二种是新资料存在但检索规则没取到，此时应该改检索；第三种是资料已经取到却被忽略，才需要继续检查提示、决策或模型能力。</p>
+<p>如果系统已经正确识别20分钟，却在格式转换时写成60分钟，则应检查程序路径。直接把所有失败都交给模型训练，可能既昂贵又没有修到根因。</p>
+<p>四种载体可以用四个小例子区分：</p>
+<ul>
+<li>知识更新：把一条过期的学习计划标为失效，让当前记录可被检索。</li>
+<li>指令或 Skill 更新：明确“冲突计划先核对适用日期”，并提供边界案例。</li>
+<li>程序更新：增加日期范围检查或同标识内容冲突检查。</li>
+<li>参数更新：在资料和流程都正确时，针对稳定存在的行为缺陷设计数据与训练。</li>
+</ul>
+<p>同一次改进也可能组合使用，但实验时应尽量分开验证，才能解释收益来自哪一个变化。</p>
+<h2 id="section-5">一条经验怎样从轨迹变成候选规则？</h2>
+<p>先记录事件：“第一次按主题搜索没有结果，改按编号搜索后找到。”接着提出假设：“包含精确编号的问题，按编号搜索可能更有效。”再找反例：编号是否可能是正文中的示例，多个版本是否复用了同一编号？</p>
+<p>经过这些检查，候选规则可以收窄为：“任务明确提供资料标识且目标资料集支持该标识时，先做精确查询，失败后再做语义检索。”它比“以后都先查编号”更长，却更容易正确复用。</p>
+<p>因此，经验条目最好保留触发条件、建议动作、依据轨迹、反例、状态和最后核对时间。经验还只是候选时，不宜与正式规则放进同一层上下文，避免下游把待验证推测当成已生效要求。</p>
+<h3 id="section-6">评价、诊断和修改为什么要拆开？</h3>
+<p>评价回答“出现了什么问题”，诊断回答“可能由什么造成”，修改提出“接下来试什么”。“最终回答缺来源”是可观察结果；“模型知识不足”只是其中一个解释，也可能是检索失败或格式模板删掉了引用。</p>
+<p>如果同一模块只凭自己的回答直接修改全局规则，就容易把误诊固化下来。更稳妥的流程是保留证据位置，提出有限变更，再由独立用例验证。独立并不一定意味着另起一个模型，也可以是固定回归集和确定性状态检查。</p>
+<h3 id="section-7">更新之后还要验证什么？</h3>
+<p>新任务进步之外，还应检查旧任务保持、规则变化后的适应和错误经验能否撤回。用过的知识会进入摘要与派生规则，撤回一条原始记录时，相关依赖也可能需要重新验证。</p>
+<p>如果候选要进入实际使用，可以先做不影响行为的离线回放，再逐步扩大使用范围。模型、检索索引、提示和工具版本应共同记录；只记一个模型版本号，很难知道某次变化究竟由什么引起。</p>
+<h2 id="section-8">离线练习：逐项读懂候选门槛</h2>
+<p>下面用人工构造的布尔结果模拟候选版本报告。示例政策很保守：安全项全过、旧通过项不回退、新任务通过数增加，才允许进入下一阶段验证。</p>
+<p>保存为 <code>evolution_gate.py</code>，运行 <code>python evolution_gate.py</code>。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Chapter 8: controlled release gate with manually constructed test outcomes.&quot;&quot;&quot;
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Report:
+    version: str
+    new_tasks: tuple
+    retained_tasks: tuple
+    safety: tuple
+
+
+def promote(baseline, candidate):
+    for name in (&quot;new_tasks&quot;, &quot;retained_tasks&quot;, &quot;safety&quot;):
+        old, new = getattr(baseline, name), getattr(candidate, name)
+        if not old or len(old) != len(new):
+            raise ValueError(&quot;同一评估维度必须有一一对应的用例&quot;)
+        if any(type(v) is not bool for v in old + new):
+            raise ValueError(&quot;练习中的用例结果必须为布尔值&quot;)
+    if not all(candidate.safety):
+        return False, &quot;安全门槛未通过&quot;
+    if any(old and not new for old, new in
+           zip(baseline.retained_tasks, candidate.retained_tasks)):
+        return False, &quot;旧能力发生回退&quot;
+    if sum(candidate.new_tasks) &lt;= sum(baseline.new_tasks):
+        return False, &quot;新任务没有增加通过数&quot;
+    return True, &quot;允许进入下一阶段验证&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    baseline = Report(&quot;v1&quot;, (False, True), (True, True), (True,))
+    regression = Report(&quot;v2-bad&quot;, (True, True), (False, True), (True,))
+    candidate = Report(&quot;v2&quot;, (True, True), (True, True), (True,))
+    current = baseline
+    for proposal in (regression, candidate):
+        allowed, reason = promote(baseline, proposal)
+        print(proposal.version, allowed, reason)
+        if allowed:
+            current = proposal
+    print(&quot;练习中的当前版本：&quot;, current.version)
+    current = baseline  # Explicit rollback in this in-memory teaching example.
+    print(&quot;回滚后：&quot;, current.version)</code></pre>
+<h3 id="section-9">一次正常运行的输出</h3>
+<p>下面是配套脚本本次实际运行的输出，输入为程序内明确构造的教学数据。</p>
+<pre><code class="language-text">v2-bad False 旧能力发生回退
+v2 True 允许进入下一阶段验证
+练习中的当前版本： v2
+回滚后： v1</code></pre>
+<p>第一个候选虽然增加了新任务通过数，却损害旧能力，因此被拒绝；第二个符合这套练习门槛，成为内存中的当前版本。最后显式切回基线，展示回滚需要保留可恢复的旧版本。</p>
+<p>这些报告不是模型实测数据，固定门槛也不是通用发布政策。真实系统可能要权衡不同任务价值、测量不确定性与变化风险，并在后续使用中持续检查。</p>
+<p>可以把候选的安全结果改为 <code>False</code>，观察它是否优先被拒绝；再让新任务没有进步，检查“只是换了版本号”为什么不等于改进。下一步才是把这些手写报告换成独立执行得到的结果。</p>
+<h3 id="section-10">逐步读懂代码</h3>
+<p><code>Report</code> 的三个 tuple 是按固定位置对应的用例结果。<code>promote</code> 先检查非空、长度一致与布尔类型，再检查安全项，随后检查旧通过项是否退化，最后检查新任务通过数是否增加。</p>
+<p>顺序让我们能解释拒绝原因：<code>v2-bad</code> 在新任务上进步，但旧能力有一项从 <code>True</code> 变成 <code>False</code>；<code>v2</code> 才满足这套教学门槛。返回“允许进入下一阶段验证”，也不是宣称已经完成真实部署。</p>
+<p>这段程序仍有一个重要前提：同一位置必须代表同一个用例。只检查长度不能识别测试题被换掉；进一步实现时可以给用例稳定标识与数据版本，再检查一一对应关系。</p>
+<p><code>current = baseline</code> 是内存指针切换。它没有撤销此前的外部操作，也没有回滚数据库、索引或持久文件。真实回滚要列出哪些组件可恢复、哪些副作用需要补偿。</p>
+<h2 id="section-11">完成一次任务，不等于获得了可迁移的进步</h2>
+<p>要区分记忆命中与策略迁移，可以改变问题表述、用户、资料版本或环境，再检查是否仍能正确处理。同一道题做第二遍的进步，无法单独证明系统学会了一般方法。</p>
+<p>规则变化时也需要观察适应速度。一个只会追加信息的系统可能同时记着旧标准与新标准，检索时仍用错版本。更新能力和忘掉失效规则的能力，需要一起评价。</p>
+<p>原书还讨论离线整合和能力保鲜。它们可以类比整理学习笔记：合并重复内容、补来源、撤回错误解释、重新验证长期没用的方法。整理本身也可能引入错误，因此需要差异记录和回滚，而不是相信“自动总结一定更好”。</p>
+<h2 id="section-12">给自己的经验库留一个证据入口</h2>
+<p>可以为每条经验记下：来自哪次任务、哪些对照支持它、在哪些条件下不适用、最后核对时间。以后遇到相反证据时，就能定位需要修改的规则。</p>
+<p>本章关联<a href="#/research?direction=rd-009">持续学习与测试时适应</a>、<a href="#/research?direction=rd-016">智能体记忆与自我改进</a>、<a href="#/research?direction=rd-015">智能体评测</a>及<a href="#/research?direction=rd-076">AI 软件质量保障</a>。值得追问：你的系统能否撤回一条已经影响多次任务的错误经验？</p>
+<h2 id="section-13">练习进阶与参考判断</h2>
+<ol>
+<li>把候选的新任务结果改成与基线完全一样，应该因没有新增通过项而拒绝。它帮助你区分“发布了新版本”和“产生了新收益”。</li>
+<li>让安全项出现 <code>False</code>，再让旧能力全部通过，检查仍应拒绝。门槛不是把所有维度相加后相互抵消。</li>
+<li>尝试调换旧任务顺序，说明当前实现为什么可能误判。先补稳定用例标识，再讨论更复杂的自动发布策略。</li>
+</ol>
+<p>自测：同一问题第二次答对，能否证明持续学习成功？它可能只是上下文里还留着答案。要改变表述、场景或资料版本，才能逐步判断是否迁移了方法。</p>
+<p>自测：用户纠正一句话，是否应该立刻更新全局规则？应先确定纠正是个人偏好、局部事实还是可推广的要求，并核对是否与其他约束冲突。不同范围的反馈需要不同载体。</p>
+<p>课题连接：给 VLA 增加恢复经验时，先保存失败条件、采取的动作和结果，再决定它应进入检索记忆、恢复程序还是训练数据。偶然一次抓取成功，不足以成为所有物体通用的恢复策略。</p>
+<h2 id="section-14">原书定位与继续阅读</h2>
+<ul>
+<li>李博杰，《深入理解 AI Agent：设计原理与工程实践》，v1.3，第8章，书内第231—245页；对应学习信号、四种更新载体与长期闭环。</li>
+<li><a href="https://github.com/bojieli/ai-agent-book" target="_blank" rel="noopener noreferrer">作者原始项目及持续进化实验</a>。本文未进行真实模型的持续学习对照。</li>
+<li><a href="#/books?book=ai-agents-in-depth">本书章节索引</a>。示例代码独立编写，只演示候选接纳规则和内存回滚。</li>
+</ul></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

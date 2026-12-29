@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="解释记忆提取与更新、分块、召回与重排序、图关系和证据使用，逐步分析访问过滤与关键词检索，附运行输出及冲突、时效练习。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>AI Agent 共读③：记忆与 RAG，怎样让资料在需要时真正派上用场 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch03-memory-and-rag/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI Agent 共读③：记忆与 RAG，怎样让资料在需要时真正派上用场 — Williamtym">
+  <meta property="og:description" content="解释记忆提取与更新、分块、召回与重排序、图关系和证据使用，逐步分析访问过滤与关键词检索，附运行输出及冲突、时效练习。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch03-memory-and-rag/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"AI Agent 共读③：记忆与 RAG，怎样让资料在需要时真正派上用场 — Williamtym","description":"解释记忆提取与更新、分块、召回与重排序、图关系和证据使用，逐步分析访问过滤与关键词检索，附运行输出及冲突、时效练习。","url":"https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch03-memory-and-rag/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png","headline":"AI Agent 共读③：记忆与 RAG，怎样让资料在需要时真正派上用场","datePublished":"2026-10-23","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/ai-agents-ch03-memory-and-rag">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>AI Agent 共读③：记忆与 RAG，怎样让资料在需要时真正派上用场</h1><time>2026-10-23</time></header><div class="article-body"><p>学习版修订：2026年10月24日。</p>
+<p>学习助手今天知道你只想学20分钟，下次却又安排了一小时。它可能保存过这条偏好，但没有检索到；也可能找到了旧记录，没识别出哪条仍然有效。“存过”距离“用对”还有一整段工程链路。</p>
+<p>这一篇阅读李博杰《深入理解 AI Agent：设计原理与工程实践》PDF v1.3（2026-07-30）的第3章“用户记忆和知识库”，书内第72—102页，对应 PDF 第80—110页。本文重新组织概念，并配有独立编写的教学练习。</p>
+<h2 id="section-1">先区分两种需要记住的东西</h2>
+<p>本章的学习目标是搭起一条完整知识链：信息从哪里来，怎样保存，什么时候被检索，如何送入当前上下文，最后怎样证明被正确使用。第二章讨论一次决策的输入，这一章把视角扩展到跨会话的存储与更新。</p>
+<p>用户记忆记录与某位用户有关的信息，例如阅读偏好、已确认的计划和长期目标。知识库保存任务可用的资料，例如教材、项目说明和操作规范。两者都要回答“什么时候取回哪条信息”，但访问范围、更新来源和保留期限可能不同。</p>
+<p>“共享知识库”也不意味着对所有人公开。团队资料可能只在某个项目内共享；个人记忆则需要按用户隔离。检索排序再准确，也不能弥补把别人的私有记录放进候选集的错误。</p>
+<p>可以把一条记忆写成：内容、适用对象、来源、确认状态、有效时间。比如“本月希望每次学习20分钟”就比“喜欢短内容”更明确：前者带有时间和场景，后者可能被错误推广到所有任务。</p>
+<p>记忆还需要修改和删除。用户纠正偏好后，只把新记录追加进去，会让旧规则继续参与检索。删除时也要考虑派生摘要、索引和缓存，不能只移走原始对话却留下从中提取的敏感事实。</p>
+<h2 id="section-2">RAG 的关键在于把证据送到正确的位置</h2>
+<p>RAG 将外部检索结果提供给生成过程。一个基本链路可以按文档解析、分块、建立检索表示、找候选、重排序、组装证据和生成回答来理解。</p>
+<p>分块决定检索的单位。块太小，可能只剩“按新规则执行”，却丢了前文的新规则；块太大，相关证据又会被大量无关内容包围。好的切分需要保留标题、所属章节、表格上下文及可定位来源。</p>
+<p>关键词检索适合精确术语、编号和名称，语义检索有助于处理不同表述。混合检索可以汇集两类候选，再通过重排序缩小证据集。向量相似度提供的是相关性线索，不是事实正确性的证明，更不是最终答案的置信概率。</p>
+<p>评价时也应拆开看：正确材料有没有进入候选集，排序后有没有被保留，模型有没有忠实使用材料。如果材料根本没找到，改回答提示词通常修不好上游问题；如果已经找到但引用错误，就要检查生成与证据对应关系。</p>
+<h2 id="section-3">什么时候需要图和更深的索引</h2>
+<p>第三章进一步讨论层次摘要、实体关系网络和文件系统组织。它们可以帮助表示“细节属于哪个主题”和“多个实体怎样关联”，尤其适合需要跨材料整合的问题。</p>
+<p>例如，“哪几篇笔记讨论了同一套评估方法”可以通过关系索引缩小范围。但图中的边同样需要来源与时间：模型抽取了一个关系，不代表关系一定成立。结构化索引提供了额外的组织能力，也带来抽取、更新和核对成本。</p>
+<p>智能体化检索则允许系统根据已有结果继续查询、改写问题或补充证据。判断是否采用这种模式，要比较检索质量的收益和额外调用成本；一次检索已经足够的任务，没有必要强行变成长循环。</p>
+<h2 id="section-4">从一条原始记录到一条可用记忆</h2>
+<p>用户说“这两周我准备考试，每次只学20分钟”。原始对话是一条事件；“近期学习时长为20分钟”是从事件中提取的事实；“安排复习时先确认剩余时间”则是行为建议。它们分别接近情景、语义和程序性知识，不能在提取时混成一条永久偏好。</p>
+<p>可以为它保留：记忆标识、对象、内容、来源、记录时间、生效范围、确认状态和替代关系。对象回答“属于谁”，范围回答“在哪种任务里适用”，时间回答“现在还有效吗”。这些字段比一个模糊的相关度分数更早决定能不能使用。</p>
+<p>更新也不只是插入新文本。两周后用户改成每次40分钟，应让旧记录失效或标明被新记录替代，同时保留必要的变更依据。仅按写入时间选最新记录仍可能出错：刚导入的旧笔记，写入时间新，事实发生时间却旧。</p>
+<h3 id="section-5">分块怎样影响检索结果？</h3>
+<p>设想一份规范写着：“一般学习任务为40分钟。考试周例外，改为20分钟。”如果在两句之间切块，检索可能只拿到一般规则，或只拿到缺乏适用对象的例外。</p>
+<p>因此，分块不是简单每隔固定字数切一次。应尽量保留标题、条件、表格说明和章节归属；必要时在块中附带父级标题。重叠能减少边界断裂，也会引入重复候选，需要在组装证据时处理。</p>
+<p>检索单位和生成单位也不必相同：可以先用小块定位，再按需取回相邻段落或父章节。这样先获得定位精度，再补解释所需上下文，但要重新检查父级内容是否仍在访问范围内。</p>
+<h3 id="section-6">召回、排序与回答分别怎样检查？</h3>
+<p>假设人工为一道问题标出了两块必要证据。检索返回5块，其中只包含1块必要证据，那么本次 Recall@5 是1/2。即便第一个候选看起来非常相关，另一块关键限制仍然缺失。</p>
+<p>重排序关心候选中的好证据能否排到前面，答案评估关心模型有没有正确使用证据。一个方法可能召回提高，但把无关内容也大量送入模型，最终回答反而变差。评价链路应分别记录候选、入选证据和最终引用。</p>
+<p>上面的1/2是人为设定的算术例子，不是本文脚本的性能。如果问题没有可靠的相关性标注，先建立少量可人工复查的题目，比直接汇报一个无法解释的检索分数更有帮助。</p>
+<h3 id="section-7">图检索适合哪些问题？</h3>
+<p>如果问“这条恢复策略来自哪个失败案例，又依赖哪次标定”，关系索引可以把策略、案例和标定版本连接起来。图的每条边仍要有依据；边过时后，依赖它的结论也可能需要撤回。</p>
+<p>向量检索和图检索可以协作：先找到语义相关实体，再沿带来源的关系补齐证据。也可以反过来先按结构约束缩小范围，再做语义排序。先比较简单基线，才能知道额外结构是在补什么缺口。</p>
+<h2 id="section-8">离线练习：把可见性与相关性拆开</h2>
+<p>下面用四条虚构记录演示最小链路：按用户、有效期和确认状态过滤，再做显式关键词集合匹配。没有调用模型、向量数据库或真实个人资料。</p>
+<p>保存为 <code>memory_retrieval.py</code>，使用 Python 3.10 或以上运行 <code>python memory_retrieval.py</code>。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Chapter 3: fictional records, lexical search, no LLM or vector database.&quot;&quot;&quot;
+from datetime import date
+
+
+def visible_records(records, user, today):
+    return [r for r in records
+            if r[&quot;owner&quot;] in (user, &quot;public&quot;)
+            and r[&quot;valid_until&quot;] &gt;= today
+            and r[&quot;verified&quot;]]
+
+
+def retrieve(records, query_terms, limit=2):
+    ranked = sorted(records,
+                    key=lambda r: (-len(set(r[&quot;terms&quot;]) &amp; set(query_terms)),
+                                   r[&quot;id&quot;]))
+    return [r for r in ranked if set(r[&quot;terms&quot;]) &amp; set(query_terms)][:limit]
+
+
+if __name__ == &quot;__main__&quot;:
+    records = [
+        {&quot;id&quot;: &quot;old&quot;, &quot;owner&quot;: &quot;reader-a&quot;, &quot;terms&quot;: [&quot;学习&quot;, &quot;时间&quot;],
+         &quot;text&quot;: &quot;旧计划：每次60分钟&quot;, &quot;valid_until&quot;: date(2026, 10, 1),
+         &quot;verified&quot;: True, &quot;source&quot;: &quot;练习用旧计划&quot;},
+        {&quot;id&quot;: &quot;current&quot;, &quot;owner&quot;: &quot;reader-a&quot;, &quot;terms&quot;: [&quot;学习&quot;, &quot;时间&quot;],
+         &quot;text&quot;: &quot;当前计划：每次20分钟&quot;, &quot;valid_until&quot;: date(2026, 12, 31),
+         &quot;verified&quot;: True, &quot;source&quot;: &quot;练习用读者确认记录&quot;},
+        {&quot;id&quot;: &quot;private-b&quot;, &quot;owner&quot;: &quot;reader-b&quot;, &quot;terms&quot;: [&quot;学习&quot;, &quot;时间&quot;],
+         &quot;text&quot;: &quot;另一位读者的私有计划&quot;, &quot;valid_until&quot;: date(2026, 12, 31),
+         &quot;verified&quot;: True, &quot;source&quot;: &quot;练习用他人私有记录&quot;},
+        {&quot;id&quot;: &quot;untrusted&quot;, &quot;owner&quot;: &quot;public&quot;, &quot;terms&quot;: [&quot;学习&quot;, &quot;时间&quot;],
+         &quot;text&quot;: &quot;未经核实的修改建议&quot;, &quot;valid_until&quot;: date(2026, 12, 31),
+         &quot;verified&quot;: False, &quot;source&quot;: &quot;练习用外部材料&quot;},
+    ]
+    visible = visible_records(records, &quot;reader-a&quot;, date(2026, 10, 23))
+    hits = retrieve(visible, [&quot;学习&quot;, &quot;时间&quot;])
+    assert [r[&quot;id&quot;] for r in hits] == [&quot;current&quot;]
+    for item in hits:
+        print(item[&quot;text&quot;] + &quot;；来源：&quot; + item[&quot;source&quot;])
+    print(&quot;无匹配时返回：&quot;, retrieve(visible, [&quot;图像&quot;]))</code></pre>
+<h3 id="section-9">一次正常运行的输出</h3>
+<p>下面是配套脚本本次实际运行的输出，输入为程序内明确构造的教学数据。</p>
+<pre><code class="language-text">当前计划：每次20分钟；来源：练习用读者确认记录
+无匹配时返回： []</code></pre>
+<p>输出只应保留当前读者有效的20分钟计划，同时带上来源；无关查询返回空列表。旧记录、他人私有记录和未经核实的修改建议不会进入最终候选。</p>
+<p>这个程序只演示过滤顺序和信息定位，并没有实现完整的记忆系统或 RAG。尤其要注意：示例的 <code>verified</code> 是可信程序设置的固定字段，不能让外部文档自己声称“我已核实”，就获得同等信任。</p>
+<p>接着可以做三个改动：调整查询词，观察精确匹配的局限；增加两条同时有效但相互矛盾的计划，设计冲突提示；删除当前计划，检查系统是否应该回答“没有可用记录”。不要让检索缺口被模型用猜测填满。</p>
+<h3 id="section-10">逐步读懂代码</h3>
+<p>代码中的顺序值得逐行跟踪。<code>visible_records</code> 先检查 <code>owner</code>、<code>valid_until</code> 与 <code>verified</code>，<code>retrieve</code> 再计算查询词与记录词集合的交集数量。第一次排序不是授权检查，真正的可见性过滤在调用它之前已经发生。</p>
+<p>排序键前面的负号让交集更多的记录排在前面，后面的 <code>id</code> 用于稳定处理同分。<code>limit=2</code> 只限制返回条数，不会强行补足2条；没有词汇交集时返回空列表。</p>
+<p>不要把 <code>public</code> 或 <code>verified=True</code> 理解成任何外部文档都能自己设置的权限。示例把这些字段写在可信的构造数据里；真实系统应由身份与资料管理层决定可见范围和核对状态。</p>
+<p>它也没有处理生效起点、两个有效记录互相矛盾、自动到期清理或删除后的缓存一致性。发现这些缺口不是练习失败，而是你开始能从简单函数看出完整系统需要哪些责任边界。</p>
+<h2 id="section-11">把检索结果变成可追溯的学习记录</h2>
+<p>一次好的学习记录可以同时写下：希望记住的知识、适用条件、资料位置，以及以后什么情况下需要更新。比如“记忆检索前先检查访问范围和有效期”，比“今天看了 RAG”更容易转化成实际设计。</p>
+<p>本章关联<a href="#/research?direction=rd-016">智能体长期记忆与自我改进</a>、<a href="#/research?direction=rd-061">检索增强生成</a>、<a href="#/research?direction=rd-062">向量数据库与混合检索</a>及<a href="#/research?direction=rd-070">知识图谱与图增强推理</a>。想继续研究图检索，也可以从<a href="#/books?book=essential-graphrag">Essential GraphRAG 书目</a>进入。</p>
+<p>留下一个问题：当资料版本变了，你的系统如何找到并撤回依赖旧资料的结论？它会影响的不只是索引，还有以后使用这些结论的每一次回答。</p>
+<h2 id="section-12">练习进阶与参考答案</h2>
+<ol>
+<li>词汇局限：把查询词改成“复习安排”，保持记录词为“学习、时间”。此时空结果反映词表不匹配，不代表资料中没有答案。可以先扩充受控同义词，再与语义检索方案比较。</li>
+<li>冲突处理：构造两条同时有效、分别写20分钟和40分钟的计划。合理行为是检查适用时间与对象、报告冲突或要求确认，不能只取排序第一条当成最终事实。</li>
+<li>时效测试：把查询日期改到旧记录有效期内，再改到所有记录都过期以后。分别解释候选集如何变化，确认日期是实验输入，而不是结果出来后才调整的条件。</li>
+</ol>
+<p>自测：为什么先拿全库做排名，再把他人记录从答案里删掉仍然不够？因为不该访问的信息已经进入检索处理甚至模型上下文，最终不展示并不能撤销访问。</p>
+<p>自测：检索到一条来源明确的记录，能不能直接当作真相？还要检查来源可信度、版本、适用条件以及是否有相反证据。来源可定位只是可核查的起点。</p>
+<p>课题连接：给机器人保存“杯子在桌子左侧”的记忆时，还需要观察时间、坐标参考、物体身份和失效条件。物体移动以后，历史记录仍有研究价值，却未必还能直接指导动作。可继续对照 <a href="#/post/vla-research-topics-and-starter-experiments">VLA 记忆题材</a>。</p>
+<h2 id="section-13">原书定位与继续阅读</h2>
+<ul>
+<li>李博杰，《深入理解 AI Agent：设计原理与工程实践》，v1.3，第3章，书内第72—102页；重点对应3.1节的记忆、3.2节的检索和3.3节的知识组织。</li>
+<li><a href="https://github.com/bojieli/ai-agent-book" target="_blank" rel="noopener noreferrer">作者原始项目与配套实验</a>。在线材料可能更新，复现实验时应核对版本与条件。</li>
+<li><a href="#/books?book=ai-agents-in-depth">回到本书章节索引</a>。本文代码为原创离线教学示例，运行结果不代表真实模型的检索表现。</li>
+</ul></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

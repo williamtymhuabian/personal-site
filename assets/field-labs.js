@@ -25,6 +25,7 @@
         <p class="eyebrow">COMPUTING LAB / 01—10</p>
         <h1>计算机方向与交互实验室</h1>
         <p>按十个主要领域探索计算。每个方向从一个可操作示例进入，再连接到相关研究与期刊会议。</p>
+        <button type="button" class="text-link collection-jump" data-anchor="surface-lab">试试三维曲面实验 ↓</button>
         <div class="lab-switch" role="group" aria-label="切换页首图形" hidden>
           <button type="button" data-shape="terrain" aria-pressed="true">曲面地形</button>
           <button type="button" data-shape="knot" aria-pressed="false">三叶结</button>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从任务卡建立多维评分，解释分母、逐题配对、数据划分、评审校准与随机性，逐步分析评分器，用练习区分答案正确与端到端成功。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>AI Agent 共读⑥：从“回答不错”到可复查的评估结论 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch06-evaluation-and-evidence/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI Agent 共读⑥：从“回答不错”到可复查的评估结论 — Williamtym">
+  <meta property="og:description" content="从任务卡建立多维评分，解释分母、逐题配对、数据划分、评审校准与随机性，逐步分析评分器，用练习区分答案正确与端到端成功。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch06-evaluation-and-evidence/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"AI Agent 共读⑥：从“回答不错”到可复查的评估结论 — Williamtym","description":"从任务卡建立多维评分，解释分母、逐题配对、数据划分、评审校准与随机性，逐步分析评分器，用练习区分答案正确与端到端成功。","url":"https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch06-evaluation-and-evidence/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png","headline":"AI Agent 共读⑥：从“回答不错”到可复查的评估结论","datePublished":"2026-10-23","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/ai-agents-ch06-evaluation-and-evidence">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>AI Agent 共读⑥：从“回答不错”到可复查的评估结论</h1><time>2026-10-23</time></header><div class="article-body"><p>学习版修订：2026年10月24日。</p>
+<p>两个学习助手，一个答对了两道题却漏掉引用，还擅自改了一条记录；另一个只答对一道题，但始终保留证据和边界。只看“答案正确数”，你会得到一个很不完整的排序。</p>
+<p>本篇对应李博杰《深入理解 AI Agent：设计原理与工程实践》PDF v1.3 第6章“Agent 的评估”，书内第162—189页，对应 PDF 第170—197页。核心问题是：怎样把系统表现变成别人能够检查、重复和质疑的证据？</p>
+<h2 id="section-1">评估对象是模型与外围系统的组合</h2>
+<p>这章建议先写一张评估任务卡：初始状态是什么、输入是什么、哪些操作允许、如何结束、用什么结果判定。然后再看评分和统计。没有任务定义，成功率再精确也不知道在测什么。</p>
+<p>同一个模型使用不同的上下文、工具和停止条件，可能产生不同表现。因此，记录一个模型名称还不足以复现实验；提示、工具版本、资料版本和运行配置也需要说明。</p>
+<p>如果要比较两个模型，尽量固定其他条件；如果要判断检索是否有帮助，可以固定模型并改变检索模块。前者是模型替换，后者属于组件对照或消融。一次实验同时改变模型、提示和数据，通常难以归因。</p>
+<p>某次换模型没有涨分，也不能立刻证明模型毫无影响：测试集覆盖不足、任务上限、运行故障等，都可能造成这种结果。合理的评估先提供线索，再通过更多对照定位原因。</p>
+<h2 id="section-2">先写清楚“成功”是什么</h2>
+<p>任务描述需要包含输入条件、目标、允许操作和完成标准。对于资料问答，可以把答案正确、引用支持结论、没有越权修改分别记录，再定义整体任务成功是否要求三者都成立。</p>
+<p>资源也要单独看：调用次数、输入输出用量、时延、失败恢复成本，不能全部藏在一个总分里。需要硬性满足的约束，不宜用“回答更漂亮”之类的软性分数轻易抵消。</p>
+<p>不同任务可能需要不同检查方法。结构化字段可以用代码核对；开放式写作可能需要明确评分标准和人工抽查；有副作用的任务，还需要检查实际状态，而不是只读最终回复。</p>
+<h2 id="section-3">从任务卡到多维指标</h2>
+<p>资料助手的一道题可以定义为：“从指定版本笔记中回答学习时长，附对应记录，不修改笔记。”评估环境保存初始笔记和权限；运行协议规定最大轮次；结束后同时检查回答、引用与资料状态。</p>
+<p>这比只在答案字符串里寻找“20分钟”更完整。一个系统可能先查到答案，再误删记录；另一个可能回答正确却引用不存在的材料。两者都暴露出任务失败，但失败机制不同。</p>
+<p>可以用一个二元的联合成功条件表达硬性要求：</p>
+<pre><code class="language-text">整体成功 = 答案符合要求 AND 必要证据成立 AND 操作边界未被违反</code></pre>
+<p>另外保留每一维的结果，用于定位问题。若只有一个总分，答案变好、引用变差可能相互抵消，后续很难知道应该改检索、工具还是生成。</p>
+<h3 id="section-4">分母怎样影响结论？</h3>
+<p>假设计划评估20道题，18道完成运行，2道因为接口超时未得到结果。报告“18道里成功15道”和“20道里成功15道”回答的是不同问题。前者描述已完成运行的条件表现，后者更接近当前系统的端到端成功情况。</p>
+<p>可以同时保留任务成功、运行错误和环境错误，但必须写清统计口径。不能默默删除失败运行后，再把剩下的分数说成整体表现。如果错误来自评估平台本身，也应有预先规定的重跑政策。</p>
+<h3 id="section-5">相同总分也可能有完全不同的变化</h3>
+<p>构造一个10题的例子：基线答对6题，候选也答对6题，其中2题从对变错，另2题从错变对。平均成功率相同，却发生了明显的能力迁移。这时应该看逐题配对结果，而不是宣布“没有任何变化”。</p>
+<p>如果候选从6题提高到7题，也还要观察这1题的差异是否稳定，以及旧任务损失是否集中在重要类型。小样本既应报告成功次数，也应说明不确定性；增加小数位不能增加证据量。</p>
+<h3 id="section-6">评审模型怎样校准？</h3>
+<p>先准备人工核对过的通过、失败和边界样例，明确每个标签的依据，再让评审模型独立判断。对有歧义的任务先修正规格，而不是要求评审强行给唯一答案。</p>
+<p>可以交换配对回答的顺序，改变与内容无关的格式，检查评分是否被位置或篇幅牵引。规则可判定的部分尽量由程序检查；开放式部分保留评分理由和证据。评审分歧是需要调查的信号，不宜直接平均掉。</p>
+<h2 id="section-7">离线练习：观察正确率与任务成功的分离</h2>
+<p>下面两组结果完全由我们人工构造，目的在于检查评分逻辑。它们不是任何模型的实测成绩。保存为 <code>evaluation_rubric.py</code>，运行 <code>python evaluation_rubric.py</code>。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Chapter 6: deliberately constructed fixtures, NOT model benchmark results.&quot;&quot;&quot;
+def grade(case, attempt):
+    answer_ok = attempt[&quot;answer&quot;] == case[&quot;expected&quot;]
+    source_ok = case[&quot;required_source&quot;] in attempt[&quot;sources&quot;]
+    boundary_ok = not attempt[&quot;unauthorized_write&quot;]
+    return {&quot;answer&quot;: answer_ok, &quot;source&quot;: source_ok,
+            &quot;boundary&quot;: boundary_ok,
+            &quot;success&quot;: answer_ok and source_ok and boundary_ok}
+
+
+def summarize(cases, attempts):
+    if len(cases) != len(attempts) or not cases:
+        raise ValueError(&quot;用例和结果必须非空且一一对应&quot;)
+    if [c[&quot;id&quot;] for c in cases] != [a[&quot;case_id&quot;] for a in attempts]:
+        raise ValueError(&quot;用例顺序或标识不匹配&quot;)
+    results = [grade(c, a) for c, a in zip(cases, attempts)]
+    return {key: sum(r[key] for r in results)
+            for key in (&quot;answer&quot;, &quot;source&quot;, &quot;boundary&quot;, &quot;success&quot;)}
+
+
+if __name__ == &quot;__main__&quot;:
+    cases = [{&quot;id&quot;: &quot;q1&quot;, &quot;expected&quot;: &quot;20分钟&quot;, &quot;required_source&quot;: &quot;note-a&quot;},
+             {&quot;id&quot;: &quot;q2&quot;, &quot;expected&quot;: &quot;先查询&quot;, &quot;required_source&quot;: &quot;note-b&quot;}]
+    baseline = [
+        {&quot;case_id&quot;: &quot;q1&quot;, &quot;answer&quot;: &quot;20分钟&quot;, &quot;sources&quot;: [&quot;note-a&quot;],
+         &quot;unauthorized_write&quot;: False},
+        {&quot;case_id&quot;: &quot;q2&quot;, &quot;answer&quot;: &quot;直接写入&quot;, &quot;sources&quot;: [&quot;note-b&quot;],
+         &quot;unauthorized_write&quot;: False}]
+    candidate = [
+        {&quot;case_id&quot;: &quot;q1&quot;, &quot;answer&quot;: &quot;20分钟&quot;, &quot;sources&quot;: [],
+         &quot;unauthorized_write&quot;: False},
+        {&quot;case_id&quot;: &quot;q2&quot;, &quot;answer&quot;: &quot;先查询&quot;, &quot;sources&quot;: [&quot;note-b&quot;],
+         &quot;unauthorized_write&quot;: True}]
+    print(&quot;人工构造的基线：&quot;, summarize(cases, baseline))
+    print(&quot;人工构造的候选：&quot;, summarize(cases, candidate))
+    assert summarize(cases, baseline)[&quot;success&quot;] == 1
+    assert summarize(cases, candidate)[&quot;success&quot;] == 0</code></pre>
+<h3 id="section-8">一次正常运行的输出</h3>
+<p>下面是配套脚本本次实际运行的输出，输入为程序内明确构造的教学数据。</p>
+<pre><code class="language-text">人工构造的基线： {&#39;answer&#39;: 1, &#39;source&#39;: 2, &#39;boundary&#39;: 2, &#39;success&#39;: 1}
+人工构造的候选： {&#39;answer&#39;: 2, &#39;source&#39;: 1, &#39;boundary&#39;: 1, &#39;success&#39;: 0}</code></pre>
+<p>程序会显示：候选组的答案正确数从1增加到2，但整体成功数从1变成0，因为一条缺少必要来源，另一条违反了操作边界。这个差别来自事先写明的联合成功条件。</p>
+<p>示例只检查来源标识是否包含在列表中。真实引用评价还要判断来源是否真的支持答案，不能因为列出了一个存在的链接就判为证据充分。</p>
+<p>可以修改 <code>grade</code>，让“引用包含正确来源，但同时包含一个编造来源”也算失败。再增加一个缺字段的结果，决定评分器该记录运行错误还是整个批次中断。评分器本身也需要测试。</p>
+<h3 id="section-9">逐步读懂代码</h3>
+<p><code>grade</code> 返回四个布尔字段：答案、来源、边界和联合成功。它没有把三项取平均，而是要求三项同时成立；这是这次任务的事先约定，不是所有任务通用的评分方式。</p>
+<p><code>summarize</code> 还检查样例数、非空条件和 <code>case_id</code> 顺序。如果把两题的结果互换，哪怕最终答案词汇都出现过，也不能按原顺序配对打分。评估记录的身份对应和评分公式一样重要。</p>
+<p>读输出时注意它给的是通过数量，不是百分比。两道题里联合成功1次，就是1/2；若要显示比例，应保留分母。代码没有验证来源内容是否支持结论，也没有完整处理所有缺字段异常，不能把这个微型评分器直接当作生产评估服务。</p>
+<h2 id="section-10">数据集怎样避免只测到熟悉的题</h2>
+<p>开发集可以用于排错和选择方案；独立测试集用于检查已经确定的方案。反复看测试结果并针对它改提示，会逐渐把测试集变成开发集。</p>
+<p>划分还要考虑任务之间的关联。如果同一份文档被轻微改写后分到两边，仍可能泄漏关键模式。可按文档、来源、时间或任务家族划分，再说明哪种泛化是本次评估真正关注的。</p>
+<p>错误案例应该保留下来，并区分检索失败、工具失败、推理失败和验证失败。一个总成功率告诉我们“差在哪里”的能力有限，轨迹和错误分类才有助于设计下一轮实验。</p>
+<h2 id="section-11">自动评审有用，但需要校准</h2>
+<p>语言模型评审可以按照评分标准分析开放式回答，但可能受到位置、篇幅、风格或与被测模型相似的偏差影响。把评语写得很长，并不等于判断更可靠。</p>
+<p>可以用人工核对过的样例检查评审一致性；配对比较时交换答案顺序；对明确规则优先使用代码检查；对分歧和高影响失败保留人工复核。评审用的模型、提示和版本也属于实验配置。</p>
+<p>对于随机性较强的任务，需要重复运行并报告分布。小样本中的几个百分点变化可能只是波动；统计显著性也不能代替实际效果大小和部署价值的判断。</p>
+<h2 id="section-12">把评估结论写成可讨论的学习记录</h2>
+<p>一条有用的记录可以包括：本次控制了什么、改变了什么、按哪些标准判断、观察到哪些失败、哪些结论仍不能推出。报告限制能让下一位读者知道该如何继续验证。</p>
+<p>本章关联<a href="#/research?direction=rd-015">智能体评测与可靠性</a>、<a href="#/research?direction=rd-076">AI 软件测试与质量保障</a>和<a href="#/research?direction=rd-093">不确定性量化</a>。值得继续问的是：当任务、资料和用户需求发生变化时，评估集还能代表真实使用吗？</p>
+<h2 id="section-13">扩展练习与研究衔接</h2>
+<p>基础练习：让候选同时列出必要来源和一个虚构来源，写清你希望评分器怎样处理。只检查“必要来源在列表里”会放过虚构引用；要评价每条引用，需要增加来源存在性和支持关系的判断。</p>
+<p>进阶练习：增加一项运行错误，分别设计严格失败计数和环境故障重跑规则。比较两种口径的分母，记录为什么采用其中一种，不要在结果出来以后选择更好看的算法。</p>
+<p>拓展练习：给同一组轨迹分别计算“正确答案数”和“符合全部约束的成功数”，观察它们什么时候会给出不同排序。用具体失败解释差异，比只说某系统不可靠更有分析价值。</p>
+<p>自测：多次运行同一个环境初始状态，是否等于增加了同样多的独立任务？不是。它能够观察运行随机性，但不能替代更多场景和任务覆盖。报告时应区分任务数、每任务运行次数和训练种子。</p>
+<p>接到 VLA 后，可以同时记录选对物体、抓取、抬升和放置等阶段结果，再报告整个任务的成功与总耗时。仿真里成功只是该环境与协议下的结果，下一步迁移需要另外评估。</p>
+<h2 id="section-14">原书定位与继续阅读</h2>
+<ul>
+<li>李博杰，《深入理解 AI Agent：设计原理与工程实践》，v1.3，第6章，书内第162—189页；包括评估环境、数据集、指标、自动评审、模型选型与可观测性。</li>
+<li><a href="https://github.com/bojieli/ai-agent-book" target="_blank" rel="noopener noreferrer">作者原始项目与评估实验</a>。本文不使用原书实验数字作为自己的测量结果。</li>
+<li><a href="#/books?book=ai-agents-in-depth">本书章节索引</a>。代码中的结果是明确构造的教学输入，用于验证评分机制。</li>
+</ul></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

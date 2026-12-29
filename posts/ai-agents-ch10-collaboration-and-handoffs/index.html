@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从依赖关系选择协作架构，解释移交包、证据独立性、控制与产物状态、版本冲突和预算，逐步分析合并程序并设计协作失败练习。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>AI Agent 共读⑩：协作怎样带来新证据，而不是更多重复讨论 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch10-collaboration-and-handoffs/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI Agent 共读⑩：协作怎样带来新证据，而不是更多重复讨论 — Williamtym">
+  <meta property="og:description" content="从依赖关系选择协作架构，解释移交包、证据独立性、控制与产物状态、版本冲突和预算，逐步分析合并程序并设计协作失败练习。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch10-collaboration-and-handoffs/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"AI Agent 共读⑩：协作怎样带来新证据，而不是更多重复讨论 — Williamtym","description":"从依赖关系选择协作架构，解释移交包、证据独立性、控制与产物状态、版本冲突和预算，逐步分析合并程序并设计协作失败练习。","url":"https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch10-collaboration-and-handoffs/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png","headline":"AI Agent 共读⑩：协作怎样带来新证据，而不是更多重复讨论","datePublished":"2026-10-23","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/ai-agents-ch10-collaboration-and-handoffs">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>AI Agent 共读⑩：协作怎样带来新证据，而不是更多重复讨论</h1><time>2026-10-23</time></header><div class="article-body"><p>学习版修订：2026年10月24日。</p>
+<p>让三个助手反复赞同同一个答案，不会自动增加三个独立证据。协作是否值得，关键在于它有没有带来新的信息、更好的验证或实际的任务并行，而不只是更多对话。</p>
+<p>这篇完成李博杰《深入理解 AI Agent：设计原理与工程实践》PDF v1.3 的十章共读。第10章“多 Agent 协作”位于书内第272—305页，对应 PDF 第280—313页。我们聚焦信息怎样移交、控制权怎样流转，以及结果怎样汇总。</p>
+<h2 id="section-1">先用两个维度描述架构</h2>
+<p>这一章可以拿“完成一篇有来源的共读文章”作为贯穿案例。资料核对、草稿编写和代码验证有不同输入，也有先后依赖。先确定这些责任，再决定要不要引入多个执行者，能避免把团队结构当成能力提升的原因。</p>
+<p>第一个维度是上下文是否共享。共享完整历史有助于保留细节，也会传递冗余、错误假设和不必要的敏感信息。独立上下文则需要明确的任务说明与移交材料，遗漏关键条件时，下游可能从一开始就理解错任务。</p>
+<p>第二个维度是协作拓扑。管理者模式由中心模块拆解和汇总，对等模式允许相互检查，去中心化模式让控制权在执行者之间流转。它们回答“谁协调谁”，与“共享多少上下文”不是同一个问题。</p>
+<p>选架构时可以先写任务依赖图：哪些子任务能够独立完成，哪些必须等待共同证据，哪些只能由一个执行者修改。不能并行的工作，仅仅增加 Agent 数量可能只会增加协调负担。</p>
+<h2 id="section-2">移交包应让接收方知道什么已经确定</h2>
+<p>一份可用的移交包至少应包含目标、约束、已经核对的事实及来源、当前产物、未解决问题和完成状态。如果只交一句“我查过了，应该没问题”，接收方很难检查或继续工作。</p>
+<p>还要区分结论与假设。“文档第3章标题已从目录和章节页核对”与“我猜作者可能会这样解释”应有不同标记。上游说得自信，不能成为下游提升证据等级的理由。</p>
+<p>文件和消息承担的职责也不同。共享文件可以保存较大的稳定产物，消息可以通知状态和传递引用，但两者都需要身份、权限和一致性约定。跨组织的互操作协议能帮助传递任务，不会自动建立对内容真实性的信任。</p>
+<h2 id="section-3">从依赖关系决定怎样分工</h2>
+<p>资料核对者先确认章节与证据，写作者才能准确组织解释；代码检查者可以同时运行已有示例，但要验证最终文章中的代码与源码一致，还需要等草稿定稿。这是部分并行、部分串行的依赖图。</p>
+<p>如果让三个执行者都独立重写整篇文章，可能获得不同表达，却没有解决明确的信息缺口。若分别负责原文核对、代码执行和逻辑质疑，才可能带来不同类型的证据；收益仍需实际比较。</p>
+<h3 id="section-4">管理者、流水线和对等移交怎样选？</h3>
+<p>固定流水线适合输入输出明确、顺序稳定的任务。管理者模式适合需要拆分和重新分配的任务，但管理者的误解可能影响全部子任务。对等移交适合职责明确、能由当前执行者判断下一站的场景，需要防止反复移交形成空转。</p>
+<p>上下文共享是另一条轴。流水线可以传完整历史，也可以只传结构化产物；管理者可以保留大部分上下文，只给下游必要信息。因此不能从“使用了管理者”推断所有执行者看到同样的资料。</p>
+<h3 id="section-5">最小移交包应包含哪些内容？</h3>
+<p>可以先用一份不依赖具体框架的约定：</p>
+<pre><code class="language-text">任务标识与当前版本
+目标、允许范围和完成条件
+已经核对的结论及原始依据
+产物位置与产物版本
+未解决问题、失败与不确定性
+当前状态及下一步建议</code></pre>
+<p>“下一步建议”不是“已经执行”的事实，“工作已完成”也不意味着上游所有假设都成立。移交中保留这两类区别，接收方才能决定继续、核对还是报告阻塞。</p>
+<p>共享文件还要区分工作副本和正式产物。写作者的草稿可以持续变化，检查者应绑定具体版本；否则一份检查报告可能看起来通过，实际对应的却是上一次内容。</p>
+<h2 id="section-6">多个来源为什么未必是多份独立证据？</h2>
+<p>若两个报告都引用同一篇未经核对的帖子，合并后仍然只有同一个上游依据。换一个模型复述，不会自动变成新的事实来源。反过来，原始章节、程序执行与真实环境状态可以分别核对不同结论，但也要说明它们的适用范围。</p>
+<p>因此，证据合并应关心来源的内容、定位、版本与依赖关系，而不只统计链接数量。发现冲突时，先检查是否由版本、术语或任务范围不同造成，再回查原始依据。简单投票可能让多数重复同一错误。</p>
+<h3 id="section-7">控制平面与数据平面各处理什么？</h3>
+<p>任务分配、取消、状态查询和资源调度构成控制机制；文件、代码、数据与报告构成产物交换机制。任务状态显示 <code>done</code>，但产物尚未提交，是两者不一致的一种失败。</p>
+<p><a href="https://a2a-protocol.org/latest/topics/key-concepts/" target="_blank" rel="noopener noreferrer">A2A 官方核心概念</a> 区分任务、消息、产物与能力描述，适合进一步理解跨系统协作。协议提供交互约定，接收方仍要核对产物是否满足自己的完成条件，不会因为兼容协议就自动信任结论。</p>
+<h2 id="section-8">离线练习：跟踪合并和版本冲突</h2>
+<p>下面把两份手写移交包交给一个合并函数，并模拟两个执行者基于相同旧版本修改共享内容。没有启动任何模型或子 Agent，目的只是观察接口约束。</p>
+<p>保存为 <code>handoff_contract.py</code>，运行 <code>python handoff_contract.py</code>。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Chapter 10: handoff and revision checks, not a multi-model experiment.&quot;&quot;&quot;
+def merge_handoffs(packages, known_sources):
+    claims = {}
+    for package in packages:
+        if package[&quot;status&quot;] != &quot;done&quot;:
+            raise ValueError(&quot;子任务尚未完成&quot;)
+        for claim in package[&quot;claims&quot;]:
+            if not claim[&quot;sources&quot;] or any(s not in known_sources
+                                          for s in claim[&quot;sources&quot;]):
+                raise ValueError(&quot;结论缺少可核对来源&quot;)
+            key = claim[&quot;key&quot;]
+            if key in claims and claims[key][&quot;value&quot;] != claim[&quot;value&quot;]:
+                raise ValueError(&quot;同一问题存在冲突结论，需回查证据&quot;)
+            if key not in claims:
+                claims[key] = {&quot;value&quot;: claim[&quot;value&quot;], &quot;sources&quot;: set()}
+            claims[key][&quot;sources&quot;].update(claim[&quot;sources&quot;])
+    return claims
+
+
+def commit_revision(store, expected_revision, value):
+    if store[&quot;revision&quot;] != expected_revision:
+        raise ValueError(&quot;旧版本写入被拒绝，请先重新读取&quot;)
+    store[&quot;value&quot;] = value
+    store[&quot;revision&quot;] += 1
+
+
+if __name__ == &quot;__main__&quot;:
+    packages = [
+        {&quot;worker&quot;: &quot;reader&quot;, &quot;status&quot;: &quot;done&quot;, &quot;claims&quot;: [
+            {&quot;key&quot;: &quot;章节&quot;, &quot;value&quot;: &quot;用户记忆和知识库&quot;, &quot;sources&quot;: [&quot;chapter-3&quot;]}]},
+        {&quot;worker&quot;: &quot;checker&quot;, &quot;status&quot;: &quot;done&quot;, &quot;claims&quot;: [
+            {&quot;key&quot;: &quot;章节&quot;, &quot;value&quot;: &quot;用户记忆和知识库&quot;, &quot;sources&quot;: [&quot;toc&quot;]}]}]
+    merged = merge_handoffs(packages, {&quot;chapter-3&quot;, &quot;toc&quot;})
+    print(&quot;合并的来源数：&quot;, len(merged[&quot;章节&quot;][&quot;sources&quot;]))
+    store = {&quot;revision&quot;: 0, &quot;value&quot;: &quot;初始稿&quot;}
+    commit_revision(store, 0, &quot;第一份修改&quot;)
+    try:
+        commit_revision(store, 0, &quot;持有旧版本的第二份修改&quot;)
+    except ValueError as error:
+        print(&quot;拒绝覆盖：&quot;, error)
+    assert store[&quot;value&quot;] == &quot;第一份修改&quot;</code></pre>
+<h3 id="section-9">一次正常运行的输出</h3>
+<p>下面是配套脚本本次实际运行的输出，输入为程序内明确构造的教学数据。</p>
+<pre><code class="language-text">合并的来源数： 2
+拒绝覆盖： 旧版本写入被拒绝，请先重新读取</code></pre>
+<p>两份一致结论的来源被合并为2个；第二次写入因为仍持有旧版本号被拒绝，第一份修改得以保留。如果两个结论冲突，合并函数会停止，而不会用最后到达的答案覆盖前者。</p>
+<p>这里检查的是来源标识在不在已知集合中，还没有检查内容是否真的支持结论。版本检查也只是单进程示意；数据库里的并发写入，需要在事务或原子条件更新中完成检查和提交。</p>
+<p>可以把第二份移交的标题改成不同内容，观察冲突；再把状态改成 <code>running</code>，观察未完成任务为什么不能直接汇总。进一步可以让每份报告带上版本、置信依据和待复核项。</p>
+<h3 id="section-10">逐步读懂代码</h3>
+<p><code>merge_handoffs</code> 先要求任务完成，再检查来源标识属于已知集合，然后按结论的 <code>key</code> 合并。同一键出现不同值时立即停止，这样不会让最后到达的报告悄悄覆盖前者。</p>
+<p>合并来源使用集合，所以同一个来源多次出现不会反复计数。不过，这只处理了标识去重：两个不同标识可能仍指向同一个上游材料，也可能都不支持结论。代码没有完成来源内容审查。</p>
+<p><code>commit_revision</code> 演示乐观并发检查。两个执行者都读到版本0，第一个提交后版本变为1，第二个仍持有0就被拒绝。正确的下一步是重新读取、理解差异并合并，而不是把期待版本号直接改成1强行覆盖。</p>
+<p>它在单线程内依次执行检查和写入。真实数据库需要把“版本仍相同”和“提交新值”放进原子操作或事务，否则两个写入仍可能同时通过检查。</p>
+<h2 id="section-11">多 Agent 的两类典型失败</h2>
+<p>第一类是资源冲突。多个执行者同时改同一个文件，后写入者可能覆盖前面的工作；重复领取同一任务，也可能造成重复外部操作。需要划分所有权、使用版本控制或原子提交，并让协调者知道任务的真实状态。</p>
+<p>第二类是错误级联。一个未经核对的假设进入移交包，后续执行者又把它当作事实，并在更长的报告中反复引用。系统看起来形成了共识，却没有增加任何独立支持。</p>
+<p>验证者最好能访问与生成阶段不同的证据，例如程序执行结果、原始材料或环境状态。换一个角色名重新读同一段回答，可能发现表达问题，却不足以证明事实正确。</p>
+<h2 id="section-12">怎样比较协作和单个执行者</h2>
+<p>还可以分别计算总资源与完成时间。若三个子任务确实独立，理想并行阶段的时长接近最慢子任务，再加拆解、等待和汇总；总调用与 token 消耗仍要把所有执行者相加。并行缩短时间，不等于降低总成本。</p>
+<p>资源竞争会改变这个直觉：同一推理服务被多个任务同时占用，可能排队更久；共享文件与外部接口也可能成为瓶颈。因此比较时既记录每个子任务，也记录端到端关键路径。</p>
+<p>当协作失败时，可以按任务理解、证据获取、信息移交、执行冲突和汇总核对分别归因。这样才能判断问题来自协作设计，还是所有参与者共同缺少某个能力。</p>
+<p>比较时需要尽量对齐任务、工具与总预算，同时记录任务成功、证据质量、总调用、耗时和协调成本。若多 Agent 使用更多资源，结果变好也不能直接归因于组织方式。</p>
+<p>可以分别测试独立子任务、强依赖任务和容易产生冲突的任务，观察收益来自并行、分工还是验证。管理者本身的拆解与汇总质量，也可能成为瓶颈。</p>
+<p>原书后段讨论 Agent 社会与模拟。模拟中的集体行为适合作为研究对象和假设来源，但它依赖模型、规则、初始条件与信息分配，不能直接当作现实人类社会的证据，更不能由一个模拟案例证明普遍的群体智能提升。</p>
+<h2 id="section-13">十章之后，把学习路径连成一个小项目</h2>
+<p>可以从一个只读学习助手开始：明确目标，用工具检索有来源的资料，管理上下文和版本，设计独立评估，最后再判断是否需要额外执行者。这样，协作是为了解决已经发现的问题，而不是项目开始时就必须堆上的结构。</p>
+<p>回看全书，前五章帮助建立能执行任务的系统，第六章让结果可测，第七和第八章讨论不同位置的改进，第九和第十章扩展交互与组织方式。每一层都需要回到同一个问题：我们拿到了什么新证据，是否足以支持当前决定？</p>
+<p>本章对应<a href="#/research?direction=rd-012">多智能体协作与通信</a>、<a href="#/research?direction=rd-011">智能体规划</a>、<a href="#/research?direction=rd-015">智能体评测</a>及<a href="#/research?direction=rd-081">人—智能体协作</a>。可以把自己的项目、失败案例和待验证假设关联到这些方向，继续积累真实的学习记录。</p>
+<h2 id="section-14">从单个执行者到协作的练习</h2>
+<p>基础练习：把两个移交包中的来源改成同一个标识，合并后的来源数应变为1。解释为什么“两个报告”与“两份独立证据”不同。</p>
+<p>进阶练习：让第二个报告对同一键给出不同结论，保留双方依据并设计冲突状态。先不要做多数投票，列出需要回查的原始材料和版本。</p>
+<p>拓展练习：给每个任务增加产物版本、依赖任务标识和失败原因；设计上游失败时，下游应等待、取消还是改为完成不依赖该证据的部分。先画事件序列，再实现调度。</p>
+<p>自测：为什么独立上下文仍然会发生资源冲突？上下文私有不代表共享文件、数据库、工具额度和外部对象私有。信息隔离和执行资源隔离是两件事。</p>
+<p>自测：怎样证明协作帮助了任务？与单执行者在明确预算和相同任务上比较，检查收益是否来自新增证据、并行或更强验证，并保留协调失败与额外成本。只展示一个成功案例还不够。</p>
+<p>全书项目可以落在一个小型研究助手：第1章定义循环，第2、3章管理上下文和资料，第4、5章实现受限工具与验证，第6章固定评估，第7、8章研究改进，第9章处理变化中的观察，最后才用本章的分工解决实际出现的瓶颈。</p>
+<h2 id="section-15">原书定位与继续阅读</h2>
+<ul>
+<li>李博杰，《深入理解 AI Agent：设计原理与工程实践》，v1.3，第10章，书内第272—305页；包括共享上下文、拓扑、移交、失败模式和 Agent 社会。</li>
+<li><a href="https://github.com/bojieli/ai-agent-book" target="_blank" rel="noopener noreferrer">作者原始项目与协作实验</a>。本文没有运行多模型协作性能实验。</li>
+<li><a href="#/books?book=ai-agents-in-depth">全书十章索引</a>。示例是独立编写的契约与版本检查程序，欢迎结合自己的实际任务继续验证。</li>
+</ul></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

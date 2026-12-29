@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从一次本地提交开始，把个人网站放进GitHub，再用GitHub Pages让它拥有自己的网址。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>从本地到GitHub：第一次推送个人网站 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/first-push/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="从本地到GitHub：第一次推送个人网站 — Williamtym">
+  <meta property="og:description" content="从一次本地提交开始，把个人网站放进GitHub，再用GitHub Pages让它拥有自己的网址。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/first-push/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"从本地到GitHub：第一次推送个人网站 — Williamtym","description":"从一次本地提交开始，把个人网站放进GitHub，再用GitHub Pages让它拥有自己的网址。","url":"https://williamtymhuabian.github.io/personal-site/posts/first-push/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png","headline":"从本地到GitHub：第一次推送个人网站","datePublished":"2026-10-16","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/first-push">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>从本地到GitHub：第一次推送个人网站</h1><time>2026-10-16</time></header><div class="article-body"><p>Git负责记录本地版本，GitHub用来保存远程仓库，GitHub Pages则负责把仓库中的网页发布出来。完成一次发布，需要依次走过这三个环节。</p>
+<p>这个网站也是按这条流程发布的。下面把首次上传和日常更新分开记录；第一次使用Git时，先确认终端所在目录，再执行命令。</p>
+<h2 id="section-1">先在本地生成网页</h2>
+<p>打开PowerShell，进入项目文件夹后生成网页。这里用示例路径，替换成自己的位置：</p>
+<pre><code class="language-powershell">Set-Location -LiteralPath &#39;C:\projects\personal-site&#39;
+node build.mjs</code></pre>
+<p>生成后的<code>index.html</code>可以直接双击打开。需要本地预览地址时，执行<code>node build.mjs --serve</code>，再访问终端打印的地址。</p>
+<h2 id="section-2">建立本地版本记录</h2>
+<p>确认当前目录就是personal-site。以下初始化命令用于尚未建立Git仓库的新项目；已经能提交的网站直接看文末的更新步骤。</p>
+<pre><code class="language-powershell">git init -b main
+git config user.name &quot;Williamtym&quot;
+git config user.email &quot;替换成你的 GitHub 提交邮箱&quot;
+git status
+git add .
+git commit -m &quot;Create personal website&quot;</code></pre>
+<p>邮箱可以在GitHub的Settings → Emails中查看，也可以使用那里提供的noreply邮箱。这里的<code>git config</code>只设置当前仓库。</p>
+<p>提交邮箱用于标记作者身份，不负责登录GitHub。登录邮箱可以作为提交邮箱，也可以选择GitHub提供的noreply邮箱；仓库关联作者需要对应邮箱已加入账号。希望减少公开邮箱信息时，用noreply地址更合适。<a href="https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address" target="_blank" rel="noopener noreferrer">GitHub提交邮箱说明</a></p>
+<p><code>git add</code>选择准备记录的修改，<code>git commit</code>在本地保存一次版本。完成commit后，文件仍然只在本地。</p>
+<h2 id="section-3">连接GitHub仓库并推送</h2>
+<p>在GitHub创建一个名为<code>personal-site</code>的空仓库。不要勾选自动添加README、.gitignore或License，因为本地已经有文件。</p>
+<p>然后连接远程仓库，并推送main分支：</p>
+<pre><code class="language-powershell">git remote add origin https://github.com/williamtymhuabian/personal-site.git
+git remote -v
+git push -u origin main</code></pre>
+<p>这里的远程地址以仓库名personal-site为例；如果使用其他名字，请换成新仓库页面显示的HTTPS地址。第一次连接时按Git的登录提示完成授权。GitHub账号密码不能作为HTTPS Git推送密码；可通过Git Credential Manager的浏览器登录，或按官方说明配置令牌。</p>
+<p><code>origin</code>是远程仓库的习惯名称，<code>main</code>是分支名。首次使用<code>-u</code>建立对应关系，以后在这个分支直接<code>git push</code>即可。</p>
+<h2 id="section-4">把仓库变成网站</h2>
+<p>本项目已经包含生成后的网页。进入仓库的Settings → Pages，选择Deploy from a branch，再选<code>main</code>和<code>/ (root)</code>，保存。</p>
+<p>对于GitHub Free，使用公开仓库可以启用Pages。查看Actions中的发布进度，成功后以Pages页面显示的网址为准。若使用personal-site这个仓库名，通常对应<code>https://williamtymhuabian.github.io/personal-site/</code>。</p>
+<p>如果希望网址直接是<code>https://williamtymhuabian.github.io/</code>，则创建同名仓库<code>williamtymhuabian.github.io</code>，并相应修改远程地址。</p>
+<h2 id="section-5">以后更新只重复这几步</h2>
+<p>编辑<code>profile.json</code>或<code>content</code>中的Markdown文件后：</p>
+<pre><code class="language-powershell">node build.mjs
+git status
+git add .
+git commit -m &quot;Update notes&quot;
+git push</code></pre>
+<p><code>node build.mjs</code>把文章改动写入网页，<code>git push</code>把新版本发送到GitHub。Pages开启后会根据新的推送再次发布。</p>
+<p>如果提示没有新内容可以提交，先用<code>git status</code>检查是否确实修改并保存了文件。如果提示远程已有更新，先查看双方差异；不要用强制推送覆盖不明来源的提交。</p>
+<h2 id="section-6">参考资料</h2>
+<ul>
+<li><a href="https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github" target="_blank" rel="noopener noreferrer">GitHub官方：添加本地代码到GitHub</a></li>
+<li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">GitHub官方：配置Pages发布来源</a></li>
+<li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github" target="_blank" rel="noopener noreferrer">GitHub官方：身份验证方式</a></li>
+</ul></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

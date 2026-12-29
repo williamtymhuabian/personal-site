@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拆解实时语音与动作链路的等待、观察时效、任务版本和坐标约定，逐步跟踪迟到事件，练习重复、乱序、打断与外部动作恢复。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>AI Agent 共读⑨：实时多模态交互，难在信息还在不断变化 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch09-multimodal-realtime/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI Agent 共读⑨：实时多模态交互，难在信息还在不断变化 — Williamtym">
+  <meta property="og:description" content="拆解实时语音与动作链路的等待、观察时效、任务版本和坐标约定，逐步跟踪迟到事件，练习重复、乱序、打断与外部动作恢复。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch09-multimodal-realtime/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"AI Agent 共读⑨：实时多模态交互，难在信息还在不断变化 — Williamtym","description":"拆解实时语音与动作链路的等待、观察时效、任务版本和坐标约定，逐步跟踪迟到事件，练习重复、乱序、打断与外部动作恢复。","url":"https://williamtymhuabian.github.io/personal-site/posts/ai-agents-ch09-multimodal-realtime/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/personal-site-home.png","headline":"AI Agent 共读⑨：实时多模态交互，难在信息还在不断变化","datePublished":"2026-10-23","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/ai-agents-ch09-multimodal-realtime">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>AI Agent 共读⑨：实时多模态交互，难在信息还在不断变化</h1><time>2026-10-23</time></header><div class="article-body"><p>学习版修订：2026年10月24日。</p>
+<p>一个系统能看懂一张图，不代表它能在图还在变化时正确行动。用户说到一半改了主意，界面刷新了，或者物体移动了，之前的判断即使当时正确，也可能已经不适合现在执行。</p>
+<p>本篇对应李博杰《深入理解 AI Agent：设计原理与工程实践》PDF v1.3 第9章“多模态与实时交互”，书内第246—271页，对应 PDF 第254—279页。重点是语音对话、GUI 操作和机器人控制中的持续感知、延迟与反馈。</p>
+<h2 id="section-1">“支持多种输入”与“能够实时交互”不同</h2>
+<p>本章先把“内容正确”和“时机正确”分开。一次判断可能基于旧观察完全成立，但等到动作执行时已经不适用。阅读目标是能够追踪输入发生、计算完成、输出接受和外部动作执行这几个不同时间点。</p>
+<p>静态任务可以先收齐材料再生成回答；实时任务中，输入和输出可能同时进行，而且后续输入可能推翻已经形成的计划。</p>
+<p>因此除了理解内容，还要管理时间与状态：这条结果基于哪次观察，是否已经过时，用户是否打断，当前动作是否仍然符合目标？只测一张图片的识别准确率，覆盖不了这些问题。</p>
+<p>评估也要覆盖完整链路。首次输出很快，但答到一半卡住，用户体验仍可能不好；模型处理很快，但语音分段、网络或工具执行很慢，端到端延迟也不会因此消失。</p>
+<h2 id="section-2">语音架构有不同的能力与代价</h2>
+<p>级联方案把语音识别、语言处理和语音合成分开，模块易于替换和定位问题，但边界处可能引入等待，也可能丢失语气等信息。把各环节做成流式，可以减少部分等待，但不自动解决所有轮次和打断问题。</p>
+<p>端到端模型把多种处理放进更统一的系统，有机会减少中间转换，却也需要新的可观测性与控制方式。端到端不等于全双工：是否能够边听边说、区分自己的声音与用户输入、处理重叠发言，是另外的交互能力。</p>
+<p>“快响应”和“深度处理”也可以分工，但接口必须清楚。快速模块不能随意替慢模块编造结论；慢模块完成后，要检查用户目标是否已经变化，而不是把旧答案硬接到新对话里。</p>
+<h2 id="section-3">GUI 和机器人需要把观察绑定到动作</h2>
+<p>GUI 操作需要把“提交按钮”定位到真实界面元素或坐标。结构化元素信息与图像各有适用范围；界面变化后，原来的元素和坐标都可能失效。执行后还应读取新状态，不能把一次点击调用成功当成业务提交成功。</p>
+<p>机器人控制增加了物理连续性。高层规划决定目标与步骤，低层控制需要适应传感器、动力学和接触反馈。VLA 把视觉、语言和动作联系起来，但模型输出还要经过适合设备的控制与约束层。</p>
+<p>仿真与现实的差异也不只在画面，还包括摩擦、时延、标定和数据分布。某个训练场景完成抓取，不能直接推出它能在所有物体与环境里工作。</p>
+<h2 id="section-4">一条实时链路里有哪些等待？</h2>
+<p>以语音助手为例，用户的声音经过采集、传输、分段、识别、理解、工具执行与合成，再开始播放。不是每个任务都经过全部环节，也不是每个环节都完全串行。</p>
+<p>先用一个纯教学数字理解：若三个必要阶段严格串行，各耗时100、250和150毫秒，那么总等待为500毫秒。若阶段能够流式重叠，端到端时间取决于实际依赖和关键路径，不能继续简单相加，也不能直接取三个数的最小值。</p>
+<p>因此要分别测首次可用输出、完整任务完成、打断停止与恢复响应。首次吐出一个无意义音节很快，并不代表完成用户问题很快；识别准确率高，也不表示能够正确判断轮次。</p>
+<h3 id="section-5">VAD、ASR、TTS 各自解决什么？</h3>
+<p>VAD 判断片段中是否有语音活动，ASR 将语音识别成文字，TTS 将文字转为语音。它们分别处理输入活动、内容与输出声音，不能把“检测到静音”等同于“用户已经说完完整意思”。</p>
+<p>用户说“我想把那个……蓝色杯子拿过来”，中间停顿可能只是思考。如果仅依据静音阈值切断，就可能在目标还没说完整时行动。语义判断可以提供更多信息，但同样需要评测误触发、等待和打断。</p>
+<p>全双工强调输入与输出可以同时处理，不意味着系统天然知道何时插话，也不意味着所有外部动作都能取消。架构能力与交互策略要分别验证。</p>
+<h2 id="section-6">观察、任务版本与动作必须对应</h2>
+<p>GUI 的一次点击通常依赖某次界面观察。假设观察到按钮在位置A，页面随后滚动了，再按旧坐标点击可能落在另一个元素。执行前重新核对和执行后确认结果，分别解决目标是否仍在和操作是否生效的问题。</p>
+<p>机器人链路还应关联图像时刻、坐标参考、标定版本、动作队列与控制反馈。同一“向左5厘米”，在相机坐标系和末端坐标系中可能指向不同方向；时间戳正确也不能补救坐标约定错误。</p>
+<p>VLA 常一次预测一段动作。如果执行期间目标变化，当前队列仍可能合法却不再合适。需要比较继续执行、提前截断和重新预测的收益与代价，具体选题可读 <a href="#/post/vla-research-topics-and-starter-experiments">VLA 的8个起步实验</a>。</p>
+<h3 id="section-7">快慢模块怎样避免互相覆盖？</h3>
+<p>前台可以维持交互，后台处理耗时查询，但两者应共享任务标识和有效状态。后台完成后先检查原任务是否仍然有效，再决定是否呈现结果。快速反馈可以说明正在查询，不能提前编造查询结论。</p>
+<p>若已经执行了外部动作，后续目标变化应进入恢复流程，而不是只删除一段输出。区分“不要再显示旧文本”和“撤回已经发生的动作”，是实时系统中非常实际的工程边界。</p>
+<h2 id="section-8">离线练习：按版本跟踪迟到事件</h2>
+<p>下面把交互切成带版本号的事件段。打断后提高版本，迟到的旧结果就不能再进入当前输出。练习只处理内存里的字符串事件，使用 Python 标准库。</p>
+<p>保存为 <code>realtime_epochs.py</code>，运行 <code>python realtime_epochs.py</code>。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Chapter 9: event ordering simulation; no audio, GUI, robot or network is used.&quot;&quot;&quot;
+class Session:
+    def __init__(self):
+        self.epoch = 0
+        self.partial = &quot;&quot;
+        self.accepted = []
+
+    def begin(self):
+        self.epoch += 1
+        self.partial = &quot;&quot;
+        return self.epoch
+
+    def interrupt(self):
+        self.epoch += 1
+        self.partial = &quot;&quot;
+
+    def receive(self, epoch, text, final=False):
+        if epoch != self.epoch:
+            return &quot;discarded&quot;
+        self.partial += text
+        if final:
+            self.accepted.append(self.partial)
+            self.partial = &quot;&quot;
+        return &quot;accepted&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    session = Session()
+    old = session.begin()
+    session.receive(old, &quot;尚未完成的旧回答&quot;)
+    session.interrupt()
+    new = session.begin()
+    print(&quot;旧请求迟到结果：&quot;, session.receive(old, &quot;继续旧回答&quot;, final=True))
+    print(&quot;新请求结果：&quot;, session.receive(new, &quot;只保留新任务结果&quot;, final=True))
+    assert session.accepted == [&quot;只保留新任务结果&quot;]
+    print(&quot;已接受：&quot;, session.accepted)</code></pre>
+<h3 id="section-9">一次正常运行的输出</h3>
+<p>下面是配套脚本本次实际运行的输出，输入为程序内明确构造的教学数据。</p>
+<pre><code class="language-text">旧请求迟到结果： discarded
+新请求结果： accepted
+已接受： [&#39;只保留新任务结果&#39;]</code></pre>
+<p>旧结果返回 <code>discarded</code>，新结果被接受，最终列表只保留新任务的内容。这个程序演示事件归属判断，不是语音识别、视觉定位或机器人控制模型，也没有测量交互延迟。</p>
+<p>这里丢弃的是尚未接受的结果。已经播放的声音、已经提交的表单或已经发生的机械运动，不能靠修改版本号撤回；外部副作用需要单独的状态确认与恢复机制。</p>
+<p>可以增加分片序号，处理同一条事件被重复发送；再模拟“结果完成后收到用户打断”，明确哪些输出仍应保留。真实系统还需要缓冲、背压、超时和资源取消，版本号只是其中一个小部件。</p>
+<h3 id="section-10">逐步读懂代码</h3>
+<p>手工跟踪 <code>Session</code>：开始旧任务后 <code>epoch</code> 为1；打断后变为2，旧的部分文本被清空；开始新任务后变为3。旧结果仍携带1，与当前3不同，所以直接丢弃。</p>
+<p>新任务的文本先写进 <code>partial</code>，带有 <code>final=True</code> 时再进入 <code>accepted</code> 并清空暂存。这个顺序区分了尚未完成的输出与已接受结果，也解释了打断为什么需要清理旧的部分内容。</p>
+<p>版本相同只说明属于当前任务，不保证片段完整、有序或不重复。若同一片段到达两次，当前实现会追加两次；若片段2先到、片段1后到，也没有重排。后续可以增加序列号、去重集合和明确的结束标识。</p>
+<p>代码没有锁和多线程调度，它用顺序调用演示逻辑。若要处理真正并发，需要让版本检查与接受结果之间保持一致，避免检查后立刻发生打断却仍提交旧输出。</p>
+<h2 id="section-11">评估实时系统时，记录它看见的是哪个世界</h2>
+<p>一段可用的轨迹可以包含观察标识、时间、任务版本、动作、执行结果和下一次观察。这样才能区分“认错目标”“看对了但动作太晚”“工具执行失败”等不同原因。</p>
+<p>还应分别记录首次响应、完整完成、打断生效和恢复所需的时间，并对不同网络与环境条件做测试。不要用一次顺畅演示替代所有条件下的交互质量。</p>
+<p>本章关联<a href="#/research?direction=rd-021">多模态推理</a>、<a href="#/research?direction=rd-022">统一多模态与实时语音</a>、<a href="#/research?direction=rd-013">GUI 智能体</a>及<a href="#/research?direction=rd-017">视觉—语言—动作模型</a>。一个共同问题是：怎样让系统识别自己的观察已经过时，并及时重新获取证据？</p>
+<h2 id="section-12">分层练习与自测</h2>
+<p>基础练习：去掉 <code>interrupt</code>，但仍调用第二次 <code>begin</code>，先预测旧结果能否被接受。新一次开始同样提高版本，因此旧结果仍会失效；显式打断还表达了取消旧部分输出的交互语义。</p>
+<p>进阶练习：对当前版本连续提交同一片段两次，观察重复内容，再设计带序列号的去重规则。要区别“网络重复发送”与“用户确实重复说了一遍”。</p>
+<p>拓展练习：构造“旧任务已经完成输出后，用户才改变目标”的事件序列。请标出哪些结果只需在界面更新，哪些外部动作需要查询真实状态或补偿。</p>
+<p>自测：本地丢弃结果，是否等于停止服务器推理？不是。显示接受规则、资源取消和外部动作取消属于不同机制，可能需要分别实现。</p>
+<p>自测：减少推理时延一定提高成功率吗？还取决于观察质量、动作定义与控制稳定性。一个很快但使用错误目标的策略，并不会因为速度快而自动正确。</p>
+<p>学习记录可以保留一张事件清单：时刻、任务版本、观察来源、收到的片段和接受决定。用它解释一次迟到、重复或打断，比只记录“实时交互很复杂”更有价值。</p>
+<h2 id="section-13">原书定位与继续阅读</h2>
+<ul>
+<li>李博杰，《深入理解 AI Agent：设计原理与工程实践》，v1.3，第9章，书内第246—271页；涉及语音范式、快慢处理、GUI 与机器人操作。</li>
+<li><a href="https://github.com/bojieli/ai-agent-book" target="_blank" rel="noopener noreferrer">作者原始项目与多模态实验</a>。文中使用架构概念，不复述产品当前排名或书中模型实验成绩。</li>
+<li><a href="#/books?book=ai-agents-in-depth">本书章节索引</a>。本文代码为原创的事件顺序模拟。</li>
+</ul></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

@@ -36,7 +36,7 @@
   const canonical = new URL(profile.siteUrl);
   canonical.search = ''; canonical.hash = '';
   const isPublicSite = location.protocol === 'https:' && location.origin === canonical.origin
-    && (location.pathname === canonical.pathname || location.pathname === canonical.pathname + 'index.html');
+    && (location.pathname === canonical.pathname || location.pathname === canonical.pathname + 'index.html' || (location.pathname.startsWith(canonical.pathname)&&/^(?:(?:posts|projects)\/[a-z0-9-]+|awards)\/(?:index\.html)?$/.test(location.pathname.slice(canonical.pathname.length))));
   const privateMode = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
   let disabled = false, attempted = false, controller;
   try { disabled = localStorage.getItem('william-statistics-disabled') === 'yes'; } catch {}

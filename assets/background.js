@@ -218,7 +218,19 @@
     const drift = camera[0] * 1.6 + 10 * Math.sin(elapsed * .37);
     const peak = (v, spread) => Math.exp(-((v / spread) ** 2));
     pen.fillStyle = gold;
-    pen.beginPath(); pen.arc(394 - drift * .35, 60 + camera[1] * .4, 23, 0, 2*Math.PI); pen.fill();
+    const hour=new Date().getHours();
+    const night=document.documentElement.dataset.theme==='dark'||hour<6||hour>=18;
+    const x=394-drift*.35,y=51+camera[1]*.4;
+    pen.beginPath();pen.arc(x,y,21,0,2*Math.PI);pen.fill();
+    if(night){
+      pen.fillStyle=paper;pen.beginPath();pen.arc(x+8,y-6,19,0,2*Math.PI);pen.fill();
+      pen.fillStyle=gold;
+      for(let i=0;i<36;i++){
+        pen.globalAlpha=.46+.24*Math.sin(elapsed*.6+i);
+        pen.beginPath();pen.arc(25+i*67%453,10+i*17%78,.6+i%3*.38,0,2*Math.PI);pen.fill();
+      }
+      pen.globalAlpha=1;
+    }
     const tone = pen.createLinearGradient(0, 20, 0, 207);
     tone.addColorStop(0, ink); tone.addColorStop(.75, ink+'b0'); tone.addColorStop(1, ink+'24');
     pen.strokeStyle = tone;

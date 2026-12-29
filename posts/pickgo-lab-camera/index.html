@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><base href="../../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="补全物体检测、GrabCut分割、Windows本地中文TTS和RealSense真实RGB-D点选测距，记录实机验证结果、图像来源与尚未完成的视觉控制闭环。">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>PickGo Lab摄像头实践：中文TTS播报与D435真实测距 — Williamtym</title>
+  <link rel="canonical" href="https://williamtymhuabian.github.io/personal-site/posts/pickgo-lab-camera/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="PickGo Lab摄像头实践：中文TTS播报与D435真实测距 — Williamtym">
+  <meta property="og:description" content="补全物体检测、GrabCut分割、Windows本地中文TTS和RealSense真实RGB-D点选测距，记录实机验证结果、图像来源与尚未完成的视觉控制闭环。">
+  <meta property="og:url" content="https://williamtymhuabian.github.io/personal-site/posts/pickgo-lab-camera/">
+  <meta property="og:image" content="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-d435-device.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"PickGo Lab摄像头实践：中文TTS播报与D435真实测距 — Williamtym","description":"补全物体检测、GrabCut分割、Windows本地中文TTS和RealSense真实RGB-D点选测距，记录实机验证结果、图像来源与尚未完成的视觉控制闭环。","url":"https://williamtymhuabian.github.io/personal-site/posts/pickgo-lab-camera/","image":"https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-d435-device.jpg","headline":"PickGo Lab摄像头实践：中文TTS播报与D435真实测距","datePublished":"2026-10-29","author":{"@type":"Person","name":"Williamtym"}}</script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('william-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+  <link rel="alternate" type="application/rss+xml" title="探索手记 RSS" href="./feed.xml">
+  <link rel="stylesheet" href="./assets/style.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/computer-labs.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/portfolio.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/honors.css?v=7ec109144c">
+  <script src="./assets/site-content.js?v=7ec109144c" defer></script>
+  <script src="./assets/lab.js?v=7ec109144c" defer></script>
+  <script src="./assets/background.js?v=7ec109144c" defer></script>
+  <script src="./assets/computer-labs.js?v=7ec109144c" defer></script>
+  <script src="./assets/honors.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/community.css?v=7ec109144c">
+  <script src="./assets/topic-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/award-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/community.js?v=7ec109144c" defer></script>
+  <script src="./assets/portfolio.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=7ec109144c">
+  <script src="./assets/vendor/leaflet/leaflet.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/journeys.css?v=7ec109144c">
+  <script src="./assets/journey-basemap.js?v=7ec109144c" defer></script>
+  <script src="./assets/journey-map.js?v=7ec109144c" defer></script>
+  <script src="./assets/journeys.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/explore.css?v=7ec109144c">
+  <script src="./assets/field-labs.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/deadline-desk.css?v=7ec109144c">
+  <script src="./assets/deadline-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/deadline-desk.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-desk.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/research-hub.css?v=7ec109144c">
+  <script src="./assets/research-model.js?v=7ec109144c" defer></script>
+  <script src="./assets/research-hub.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/site-polish.css?v=7ec109144c">
+  <link rel="stylesheet" href="./assets/mobile.css?v=7ec109144c">
+  <script src="./assets/site-polish.js?v=7ec109144c" defer></script>
+  <link rel="stylesheet" href="./assets/editions.css?v=7ec109144c">
+  <script src="./assets/editions.js?v=7ec109144c" defer></script>
+  <script src="./assets/geometry.js?v=7ec109144c" defer></script>
+  <script src="./assets/app.js?v=7ec109144c" defer></script>
+  <script src="./assets/visitors.js?v=7ec109144c" defer></script>
+</head>
+<body data-route="/post/pickgo-lab-camera">
+  <canvas id="vln-background" aria-hidden="true"></canvas>
+  <div class="scene-info" id="scene-info" hidden>
+    <p class="scene-overline">WILLIAMTYM / VLN FIELD</p>
+    <h2>语言指路，协同探索。</h2>
+    <p>机器人 · 无人机 · 无人车</p>
+    <p class="scene-description">一个关于视觉语言导航的想象场景。点击地面放置共同目标，移动指针改变观察视角。</p>
+    <span class="scene-demo-note">程序绘制的视觉演示 · 不代表真实导航模型</span>
+  </div>
+  <div class="scene-dock" aria-label="VLN 背景控制">
+    <span class="scene-indicator" aria-hidden="true"></span>
+    <span class="scene-dock-title">VLN 协同导航</span>
+    <button id="scene-pause" type="button" aria-label="暂停背景动画">暂停</button>
+    <button id="scene-focus" type="button" aria-expanded="false" aria-controls="scene-info">沉浸漫游 ↗</button>
+    <span id="scene-status" class="sr-only" role="status"></span>
+  </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="网站侧栏">
+      <a class="brand" href="#/" aria-label="Williamtym 首页"><span class="brand-mark">w<span>.</span></span><span class="brand-word">Williamtym<small>探索手记 / FIELD NOTES</small></span></a>
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="展开导航" aria-expanded="false"></button>
+      <div class="sidebar-body" id="sidebar-body">
+        <div class="profile-block"><a class="profile-avatar-link" href="#/about?section=education" aria-label="查看完整教育经历"><div class="avatar"><img src="./assets/avatar.jpg" alt="Williamtym 的头像" width="62" height="62" decoding="async"></div></a><p class="profile-name">Williamtym</p><p class="profile-role">苏州大学<br>计算机科学与技术<br>硕士研究生</p><span class="profile-status"><i></i> 当前 · 苏州大学硕士研究生</span><a class="profile-history-link" href="#/about?section=education">完整经历 ↗</a></div>
+        <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+        <div class="sidebar-bottom"><p class="tiny-label">ELSEWHERE / 在别处</p><div id="sidebar-socials" class="sidebar-socials"></div><p class="sidebar-motto">保持好奇，认真求证。<br><span>One small discovery at a time.</span></p></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb"><span>Williamtym</span><span class="breadcrumb-slash">/</span><span id="page-label">首页</span></div><div class="topbar-actions"><button class="search-trigger" id="search-open" aria-label="搜索文章、论文、竞赛与项目"><span id="search-symbol"></span><span>搜索手记</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="theme-toggle" aria-label="切换到深色主题"></button></div></header>
+      <section class="visitor-welcome" id="visitor-welcome" aria-labelledby="visitor-greeting">
+        <div><span class="tiny-label">WELCOME / 很高兴与你相遇</span><h2 id="visitor-greeting">欢迎来到 Williamtym 的探索手记。</h2><button class="welcome-expand" id="welcome-expand" type="button" aria-expanded="false" aria-controls="visitor-details">展开欢迎语</button><div id="visitor-details" class="visitor-details"><p id="visitor-message">这里记录技术实践、科研探索与旅途，欢迎留下你的想法。</p><div class="visitor-links"><a href="#/posts">翻阅手记 ↗</a><a href="#/community">留个言 ↗</a></div></div></div>
+        <button id="welcome-close" class="welcome-close" type="button" aria-label="本次浏览不再显示欢迎提示">×</button>
+      </section>
+      <main id="main" tabindex="-1"><article><header class="article-header"><h1>PickGo Lab摄像头实践：中文TTS播报与D435真实测距</h1><time>2026-10-29</time></header><div class="article-body"><p>PickGo Lab已经接通了常见物体检测、前景分割、中文语音播报和D435真实RGB-D测距。现在可以在页面查看彩色图与配准深度图，点击目标读取光轴深度，也可以让系统用中文播报识别到的类别。</p>
+<p>本文于2026-10-29更新，替换原先仅介绍RGB采集与深度开发计划的说明。硬件结果依据项目的10月24日测试记录，相关代码已于10月28日同步到<a href="https://github.com/williamtymhuabian/pickgo-lab" target="_blank" rel="noopener noreferrer">GitHub仓库</a>。本次整理重新检查了软件测试，没有重新采集相机画面或播放语音。</p>
+<figure class="article-figure"><a href="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-d435-device.jpg" target="_blank" rel="noopener noreferrer" aria-label="原尺寸查看：本机RealSense D435摄像头与三脚架实拍，摄于早期RGB接入阶段"><img src="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-d435-device.jpg" alt="本机RealSense D435摄像头与三脚架实拍，摄于早期RGB接入阶段" loading="lazy" decoding="async"></a><figcaption>本机RealSense D435摄像头与三脚架实拍，摄于早期RGB接入阶段</figcaption></figure>
+<h2 id="section-1">一、目前可以做什么</h2>
+<ul>
+<li>原颜色与矩形识别继续保留，用于红、蓝、黄色目标的基础验证。</li>
+<li>NanoDet支持COCO的80类物体候选，GrabCut根据检测框或手动框选提取前景。分割结果不能直接当作精确实例轮廓或抓取点。</li>
+<li>中文TTS支持试音、播报当前结果、自动播报和停止，Windows使用本地中文语音，不申请麦克风权限。</li>
+<li>D435通过RealSense SDK读取同一组彩色与深度帧，完成配准后支持点选测距，以及检测框中心或有效分割质心的深度读取。</li>
+<li>来源变化、旧帧和无效深度会使相关结果失效。上述视觉结果尚未闭环控制实体机械臂或底盘。</li>
+</ul>
+<figure class="article-figure"><a href="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-rgbd-tts-interface.png" target="_blank" rel="noopener noreferrer" aria-label="原尺寸查看：最新RGB-D与TTS功能界面说明图：本次未打开摄像头或播放声音，图像和距离为空，仅展示控件与状态，不是实机测距结果图"><img src="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-rgbd-tts-interface.png" alt="最新RGB-D与TTS功能界面说明图：本次未打开摄像头或播放声音，图像和距离为空，仅展示控件与状态，不是实机测距结果图" loading="lazy" decoding="async"></a><figcaption>最新RGB-D与TTS功能界面说明图：本次未打开摄像头或播放声音，图像和距离为空，仅展示控件与状态，不是实机测距结果图</figcaption></figure>
+<h2 id="section-2">二、先启动本机视觉服务</h2>
+<p>在仓库根目录安装基础依赖并启动：</p>
+<pre><code class="language-bash">python -m pip install -r requirements.txt
+python -B app.py --vision-only --port 8771</code></pre>
+<p>这个入口只运行本机视觉服务，不启动运动仿真进程。普通RGB模式可以在Edge或Chrome打开<a href="http://127.0.0.1:8771/vision.html?source=camera&amp;task=objects" target="_blank" rel="noopener noreferrer">物体识别页面</a>，选好设备后再点击“打开摄像头”。</p>
+<p>常见物体检测需要单独准备NanoDet权重：</p>
+<pre><code class="language-bash">python -B setup_objects.py --check
+python -B setup_objects.py</code></pre>
+<p>第一条只检查本地权重，第二条在需要时下载固定版本并校验。模型约3.8 MB，使用OpenCV DNN CPU推理。手动框选GrabCut和TTS本身不依赖该检测模型。</p>
+<p>真实深度需要可选的RealSense运行库。仓库将它放在项目目录，避免修改系统Python：</p>
+<pre><code class="language-powershell">python -B -m pip install --no-deps --only-binary=:all: --index-url https://pypi.org/simple --target .runtime/realsense -r requirements-depth.txt</code></pre>
+<p>随后打开<a href="http://127.0.0.1:8771/vision.html?source=realsense&amp;task=objects" target="_blank" rel="noopener noreferrer">RGB-D页面</a>，或在“图像来源”中选择“RealSense RGB-D / 真实测距”。先关闭其他程序的相机预览，再点击打开，避免设备争用。网页的逐帧识别更新率取决于处理耗时，不能把SDK的30 fps采集配置写成网页实时识别帧率。</p>
+<h2 id="section-3">三、中文TTS怎么播报识别结果</h2>
+<p>语音部分由<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/d796e97/vision_speech.js" target="_blank" rel="noopener noreferrer">vision_speech.js</a>组织播报内容和页面状态，<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/d796e97/speech_audio.py" target="_blank" rel="noopener noreferrer">speech_audio.py</a>在Windows上调用已安装的System.Speech中文语音，将WAV音频交给浏览器播放。</p>
+<p>识别后可以点击“播报当前结果”，也可以先点某个候选目标，优先播报这一类别。表述使用“可能识别到杯子”，不会把模型分数解释成正确率。没有目标或类别未知时，系统会说明当前状态；手动框选只说明提取了前景，不猜测物体名称。</p>
+<p>自动播报与连续识别配合使用：类别组合需要连续出现两次，两次播报至少间隔6秒，相同内容20秒内不重复。超过2.5秒的旧观测不能触发自动播报。切换来源、关闭相机或隐藏页面会停止旧语音，“停止播报”还会关闭自动播报。</p>
+<p>语音在本机合成，不调用云TTS，不下载语音模型，也不采集麦克风。其他系统可以回退到浏览器已有的本地中文语音；没有可用语音时会报告不可用。实现与实测说明见<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/d796e97/docs/speech.md" target="_blank" rel="noopener noreferrer">中文播报记录</a>。</p>
+<p>当前播报内容是物体类别，测距结果另行显示在面板里。距离尚未拼进播报语句，后续可以增加“可能识别到杯子，光轴深度约多少毫米”，同时保留无效与过期状态判断。</p>
+<h2 id="section-4">四、D435测到的究竟是什么距离</h2>
+<p>RGB-D模式由<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/d796e97/realsense_camera.py" target="_blank" rel="noopener noreferrer">realsense_camera.py</a>统一持有设备。SDK读取640×480彩色与Z16深度，使用实际深度比例换算毫米，再通过<code>align(color)</code>配准到彩色视角。网页显示的320×240图像来自对应的同组数据，避免拿浏览器RGB去索引另一时刻的深度。</p>
+<p>点击彩色图、深度图或候选目标可以更改测距点。测量取该点7×7邻域内有效深度的中值，并显示有效样本数和配准帧信息。分割模式在有效掩膜质心取深度，没有有效掩膜时退回框中心。</p>
+<p>当前实现会排除零值、非有限数和0.15—10 m范围外的数据。有效样本少于9个，或不足邻域的30%，会返回无效；邻域深度分布过于分散时会判为多表面混合，不输出距离。这些是工程过滤规则，不能保证消除全部背景回波。</p>
+<p>显示值是相机光轴方向的Z，不是相机到目标的欧氏直线距离，也不是物体尺寸、完整三维位姿或机械臂坐标。透明、镜面、金属反光和边缘区域都可能缺少有效深度。伪彩图的颜色仅用于显示，黑色表示无效数据，不能读成零距离。</p>
+<p>测距请求绑定当前显示的帧号。迟到响应、来源切换和超过2.5秒的帧都不会继续输出有效测距；空闲约10秒后后台释放设备。深度数组短时保留在内存中，不自动保存照片、深度文件或录像。细节见<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/d796e97/docs/realsense-depth.md" target="_blank" rel="noopener noreferrer">真实RGB-D测距说明</a>。</p>
+<h2 id="section-5">五、已经留下哪些实机验证记录</h2>
+<p>10月24日的项目记录包含以下结果。这些是当时场景下的连通与功能检查，本次没有重跑硬件实验：</p>
+<ul>
+<li>D435取得了640×480彩色与深度帧，并完成depth-to-color配准。</li>
+<li>页面一帧中心读数约325 mm，彩色与深度帧时间差约9 ms；点击键盘候选后，测距点为(75, 156)，读数约502 mm，邻域49/49个样本有效。</li>
+<li>金属保温杯区域出现无效深度或混合深度时，页面明确拒绝输出距离，没有用RGB或预设数字补齐。</li>
+<li>Windows中文语音生成了有效WAV，浏览器完成播放，当时用户确认听到试音和识别结果播报。</li>
+<li>保温杯识别出现过cup、bottle混淆和漏检，因此不能据一次播报声称已经稳定识别这类物体。</li>
+</ul>
+<p>约325 mm或502 mm只是当时观测值，没有用尺具完成精度标定，不能写成测距误差或准确率。对应记录没有导出真实RGB-D截图或录像，因此目前无法补出那次测距的原始画面。</p>
+<figure class="article-figure"><a href="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-d435-rgb-real.png" target="_blank" rel="noopener noreferrer" aria-label="原尺寸查看：10月18日D435 RGB橘子近景：真实彩色采集的历史图片，仅用于展示RGB接入，不是10月24日深度测距或物体识别成功的证据"><img src="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-d435-rgb-real.png" alt="10月18日D435 RGB橘子近景：真实彩色采集的历史图片，仅用于展示RGB接入，不是10月24日深度测距或物体识别成功的证据" loading="lazy" decoding="async"></a><figcaption>10月18日D435 RGB橘子近景：真实彩色采集的历史图片，仅用于展示RGB接入，不是10月24日深度测距或物体识别成功的证据</figcaption></figure>
+<figure class="article-figure"><a href="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-camera-test-stream.png" target="_blank" rel="noopener noreferrer" aria-label="原尺寸查看：早期合成视频流联调截图：验证送检帧、检测框与原算法输出的对应关系，输入并非真实相机画面"><img src="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-camera-test-stream.png" alt="早期合成视频流联调截图：验证送检帧、检测框与原算法输出的对应关系，输入并非真实相机画面" loading="lazy" decoding="async"></a><figcaption>早期合成视频流联调截图：验证送检帧、检测框与原算法输出的对应关系，输入并非真实相机画面</figcaption></figure>
+<h2 id="section-6">六、观测评估也已经接入</h2>
+<p>当前页面还提供同帧框扰动评估：对原框、扩框或缩框等候选提示比较分割结果，显示掩膜一致性、中心差异和共同前景内部像素。它用于发现结果对框选是否敏感，一致性高也可能是大家一起分错，不能当作分割准确率。</p>
+<figure class="article-figure"><a href="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-observation-quality.png" target="_blank" rel="noopener noreferrer" aria-label="原尺寸查看：10月23日观测质量界面截图：输入为合成测试／冻结帧，展示框选扰动评估与报告入口，不是真实测距结果或抓取点验证"><img src="https://williamtymhuabian.github.io/personal-site/assets/projects/pickgo-observation-quality.png" alt="10月23日观测质量界面截图：输入为合成测试／冻结帧，展示框选扰动评估与报告入口，不是真实测距结果或抓取点验证" loading="lazy" decoding="async"></a><figcaption>10月23日观测质量界面截图：输入为合成测试／冻结帧，展示框选扰动评估与报告入口，不是真实测距结果或抓取点验证</figcaption></figure>
+<p>实时RGB观测需要积累不同的新帧，冻结图不能重复计作连续证据。修改来源、参数或所选目标后，原有评估会失效。原始流程与限制见<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/d796e97/docs/camera-validation-2026-10-24.md" target="_blank" rel="noopener noreferrer">摄像头实操说明</a>。</p>
+<h2 id="section-7">七、软件测试与后续工作</h2>
+<p>10月28日的<a href="https://github.com/williamtymhuabian/pickgo-lab/blob/d796e97/CHANGELOG.md" target="_blank" rel="noopener noreferrer">发布记录</a>记载66项Python回归及全部JavaScript测试通过。本次整理单独重跑了测距、语音的13项Python测试和14项前端测试，均通过；测试使用假相机、数组和模拟音频，不能替代实机测量。</p>
+<pre><code class="language-bash">python -B -m unittest discover -s tests -p test_realsense.py
+python -B -m unittest discover -s tests -p test_speech.py
+node --test tests/depth_client.test.cjs tests/speech.test.cjs</code></pre>
+<p>接下来需要补的是不同距离与材质下的测距误差记录、有效像素反投影、相机到机器人基座的外参，以及带失败处理的任务闭环。识别类别、能播报、能读取Z值，距离真正可靠地控制抓取还有这些步骤。</p>
+<p>深度缺失时怎样选择下一次观测，可以从三组仿真对照开始。<a href="#/post/rsi-pickgo-failure-recovery">从 RSI 到 PickGo 的失败恢复</a></p>
+<p>源码与完整用法：<a href="https://github.com/williamtymhuabian/pickgo-lab" target="_blank" rel="noopener noreferrer">PickGo Lab</a>。</p></div></article></main>
+      <footer class="site-footer"><span>© <span id="copyright-year"></span> Williamtym<span class="footer-dot">·</span>保持好奇，持续记录</span><a href="#/about">关于这片小天地 <span aria-hidden="true">↗</span></a><div class="visitor-statistics"><span>全站访问次数 <strong id="visitor-count" aria-live="polite">等待统计</strong></span><details><summary>统计说明</summary><p>由 <a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a> 提供汇总计数。按整页打开或刷新累计，站内切换栏目不重复计数；这是访问次数，不是独立访客人数，也无法补回接入前的访问记录。</p><p>统计服务会接收 IP 等网络信息和公开站点地址；本站不发送搜索词、记事本或其他本地保存内容。初访与回访提示仅依据当前浏览器记录判断，清除记录后会重新显示初访提示。</p><button id="visitor-statistics-toggle" type="button" aria-pressed="false">停止本浏览器后续统计</button></details></div></footer>
+    </div>
+  </div>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-dialog-head"><h2 id="search-title">搜索手记</h2><button class="icon-button dialog-close" aria-label="关闭搜索"></button></div><label class="sr-only" for="search-input">输入标题、关键词或标签</label><input id="search-input" type="search" placeholder="试试 VLN、ICPC、算法……" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">输入关键词搜索所有文章<span><kbd>Esc</kbd> 关闭</span></p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="search-dialog-head"><span class="tiny-label">HONORS & RECORDS / 经历记录</span><button class="icon-button dialog-close" aria-label="关闭详情"></button></div><h2 id="detail-title"></h2><p id="detail-body"></p><button class="primary-link" id="detail-request">申请查看证明材料 ↗</button><p class="detail-footnote">证明材料由站主私下保管，申请后人工审核并决定是否提供。</p></dialog>
+  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"><div class="search-dialog-head"><span class="tiny-label">REQUEST ACCESS / 申请核验</span><button class="icon-button dialog-close" aria-label="关闭申请"></button></div><h2 id="request-title">申请查看证明材料</h2><p id="request-record"></p><label for="request-purpose">查看用途</label><textarea id="request-purpose" maxlength="300" placeholder="例如：招聘核验、项目合作。请勿在此填写证件号、手机号等私人信息。"></textarea><label for="request-message">申请内容 <span>可复制后通过私信发送</span></label><textarea id="request-message" readonly></textarea><button class="text-link" id="copy-request">复制申请内容</button><div id="request-channels" class="request-channels"></div><p class="request-notice">GitHub Issue 是公开记录，请勿填写私人联系方式或上传证书。申请不等于获批，站主会核对用途后，通过双方确认的私下渠道提供必要材料。</p></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <dialog id="public-proof-dialog" class="public-proof-dialog" aria-labelledby="public-proof-title"><div class="search-dialog-head"><h2 id="public-proof-title">奖牌与证书</h2><button class="icon-button dialog-close" aria-label="关闭证书"></button></div><p id="public-proof-note">公开展示副本 · 保留证书与奖牌上的原有竞赛信息。</p><div id="public-proof-media"></div><div class="hero-actions"><button class="text-link" data-request="general">申请核验原件 ↗</button></div></dialog>
+  <noscript><div class="noscript-note">Williamtym 的探索手记：苏州大学计算机科学与技术硕士研究生，记录算法、技术实践与历史阅读。开启JavaScript可使用筛选、实验室与收藏。</div></noscript>
+  <script id="site-data" type="application/json"></script>
+</body>
+</html>

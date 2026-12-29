@@ -5,10 +5,13 @@
   const same = (a, b) => a[0] === b[0] && a[1] === b[1];
   const inside = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
   let active = [];
-  function findPath(start, goal, obstacles) {
+  function findPath(start, goal, obstacles, method='bfs') {
     const queue = [start], parent = new Map([[key(...start), null]]);
-    for (let index = 0; index < queue.length; index++) {
-      const point = queue[index];
+    const cost=new Map([[key(...start),0]]);
+    const rank=p=>cost.get(key(...p))+(method==='astar'?Math.abs(goal[0]-p[0])+Math.abs(goal[1]-p[1]):0);
+    while (queue.length) {
+      if(method!=='bfs')queue.sort((a,b)=>rank(a)-rank(b)||cost.get(key(...b))-cost.get(key(...a)));
+      const point = queue.shift();
       if (same(point, goal)) {
         const path = [];
         let cursor = point;
@@ -17,14 +20,16 @@
       }
       for (const [dx, dy] of [[1, 0], [0, -1], [-1, 0], [0, 1]]) {
         const x = point[0] + dx, y = point[1] + dy, id = key(x, y);
-        if (!inside(x, y) || obstacles.has(id) || parent.has(id)) continue;
-        parent.set(id, point); queue.push([x, y]);
+        const next=cost.get(key(...point))+1;
+        if (!inside(x, y) || obstacles.has(id) || (cost.get(id)??Infinity)<=next) continue;
+        if(!cost.has(id))queue.push([x,y]);
+        cost.set(id,next);parent.set(id, point);
       }
     }
     return { path: [], explored: parent.size };
   }
   function markup({ compact = false } = {}) {
-    return `<section class="embodied-lab ${compact ? 'lab-compact' : ''}" data-embodied-lab data-compact="${compact}"><div class="lab-heading"><span class="tiny-label">EMBODIED SANDBOX / 具身实验</span><span class="lab-live"><i></i> 可交互</span></div><div class="lab-map-wrap"><svg class="lab-world" viewBox="0 0 560 400" tabindex="0" role="application" aria-label="机器人导航演示。点击设置目标；方向键手动移动机器人。"></svg><span class="lab-map-label">已知地图 · 二维示意</span></div><div class="lab-status" role="status" aria-live="polite"></div>${compact ? '<p class="lab-mini-hint">点击地面，给机器人一个新目标。</p><a class="text-link" href="#/lab">进入完整实验室 ↗</a>' : '<div class="lab-toolbar"><button class="lab-control active" data-lab-mode="goal">设置目标</button><button class="lab-control" data-lab-mode="obstacle">编辑障碍</button><button class="lab-control lab-run" data-lab-action="run">规划并移动</button><button class="lab-control" data-lab-action="pause">暂停</button><button class="lab-control" data-lab-action="reset">重置场景</button></div><div class="lab-presets"><span>快捷目标</span><button data-lab-preset="11,2">目标 A</button><button data-lab-preset="10,7">目标 B</button><button data-lab-preset="2,1">目标 C</button></div><div class="lab-metrics"><span>路径步数 <strong data-lab-steps>—</strong></span><span>探索格数 <strong data-lab-explored>—</strong></span><span>当前位置 <strong data-lab-position>2, 7</strong></span></div><p class="lab-explanation">这是使用完整已知地图与 BFS 寻路的交互示意，不是实际机器人策略或研究结果。选“编辑障碍”后点击格子可添加或移除障碍，方向键可手动移动机器人。</p>'}</section>`;
+    return `<section class="embodied-lab ${compact ? 'lab-compact' : ''}" data-embodied-lab data-compact="${compact}"><div class="lab-heading"><span class="tiny-label">EMBODIED SANDBOX / 具身实验</span><span class="lab-live"><i></i> 可交互</span></div><div class="lab-map-wrap"><svg class="lab-world" viewBox="0 0 560 400" tabindex="0" role="application" aria-label="机器人导航演示。点击设置目标；方向键手动移动机器人。"></svg><span class="lab-map-label">已知地图 · 二维示意</span></div><div class="lab-status" role="status" aria-live="polite"></div>${compact ? '<p class="lab-mini-hint">点击地面，给机器人一个新目标。</p><a class="text-link" href="#/lab">进入完整实验室 ↗</a>' : '<div class="lab-toolbar"><select class="lab-control" aria-label="寻路算法" data-path-method><option value="bfs">BFS</option><option value="dijkstra">Dijkstra</option><option value="astar">A*</option></select><button class="lab-control active" data-lab-mode="goal">设置目标</button><button class="lab-control" data-lab-mode="obstacle">编辑障碍</button><button class="lab-control lab-run" data-lab-action="run">规划并移动</button><button class="lab-control" data-lab-action="pause">暂停</button><button class="lab-control" data-lab-action="reset">重置场景</button></div><div class="lab-presets"><span>快捷目标</span><button data-lab-preset="11,2">目标 A</button><button data-lab-preset="10,7">目标 B</button><button data-lab-preset="2,1">目标 C</button></div><div class="lab-metrics"><span>路径步数 <strong data-lab-steps>—</strong></span><span>探索格数 <strong data-lab-explored>—</strong></span><span>当前位置 <strong data-lab-position>2, 7</strong></span></div><p class="lab-explanation">同一张地图上，比较BFS、Dijkstra和A*的路径步数与发现格数。移动代价均为1，A*采用曼哈顿距离。仅作教学演示。选“编辑障碍”后点击格子可添加或移除障碍，方向键可手动移动机器人。</p>'}</section>`;
   }
   function mount(root) {
     for (const container of root.querySelectorAll('[data-embodied-lab]')) {
@@ -45,11 +50,14 @@
         container.querySelector('[data-lab-position]')?.replaceChildren(document.createTextNode(robot.join(', ')));
       }
       function plan() {
-        const result = findPath(robot, goal, obstacles);
+        const result = findPath(robot, goal, obstacles,container.querySelector('[data-path-method]')?.value);
         route = result.path; explored = result.explored; moved = 0;
         draw();
         return route.length > 0;
       }
+      container.querySelector('[data-path-method]')?.addEventListener('change',()=>{
+        stop();report(plan()?'路径已重新计算，点击“规划并移动”开始。':'目标不可达。');
+      });
       function run() {
         stop();
         if (!plan()) { report('没有可达路径。试着移除障碍，或选择另一个目标。'); return; }
