@@ -7,6 +7,18 @@ const data=JSON.parse(await readFile(new URL('./data/venue-deadlines.json',impor
 const catalog=JSON.parse(await readFile(new URL('./data/ccf-catalog.json',import.meta.url),'utf8'));
 const ids=new Set(catalog.venues.map(v=>v.id));
 const cvpr=data.records.find(r=>r.id==='cvpr-2027-paper');
+test('month chart counts the original dates, excluding undated records',()=>{
+  const rows=['2027-01-31T23:59','2027-01-18','','2026-12-30T12:00'].map(localDateTime=>({localDateTime}));
+  assert.deepEqual(Model.monthCounts(rows),[2,0,0,0,0,0,0,0,0,0,0,1]);
+  assert.equal(Model.monthCounts(rows.filter(r=>Model.matchesYear(r,'2027')))[11],0);
+});
+test('30 day meter uses the exact instant and excludes undated, expired and completed entries',()=>{
+  const now=Date.parse('2027-01-01T12:00:00Z');
+  const item={localDateTime:'2027-01-16T00:00',zone:'AoE'};
+  assert.equal(Model.windowFraction(item,now),.5);
+  for(const override of [{done:true},{localDateTime:''},{localDateTime:'2027-01-06',zone:''},{localDateTime:'2027-02-16T00:00'},{localDateTime:'2026-12-31T00:00'}])
+    assert.equal(Model.windowFraction({...item,...override},now),null);
+});
 test('references cover ten CS fields and retain individual verification dates',()=>{
   assert.doesNotThrow(()=>validateDeadlines(data,catalog));
   const inCatalog=data.records.filter(r=>r.venueId);

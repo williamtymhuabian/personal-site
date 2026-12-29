@@ -41,6 +41,16 @@
     if(year==='undated')return !record.localDateTime;
     return record.localDateTime.slice(0,4)===year;
   }
+  function monthCounts(rows){
+    const counts=Array(12).fill(0);
+    for(const row of rows)if(row.localDateTime)counts[Number(row.localDateTime.slice(5,7))-1]++;
+    return counts;
+  }
+  // Fractions of a 30-day window. A day-only notice has no exact countdown.
+  function windowFraction(row,now=Date.now()){
+    const ms=instant(row)-now;
+    return !row.done&&ms>0&&ms<=30*dayMs?ms/(30*dayMs):null;
+  }
   function compare(a,b,now=Date.now()){
     const order={soon:0,open:0,pending:1,rolling:2,expired:3,done:4};
     const sa=state(a,now),sb=state(b,now),ta=sortTime(a),tb=sortTime(b);
@@ -68,5 +78,5 @@
     }
     lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n')+'\r\n';
   }
-  return {zones,instant,dateOnly,validate,state,matchesYear,compare,parseBackup,calendar};
+  return {zones,instant,dateOnly,validate,state,matchesYear,monthCounts,windowFraction,compare,parseBackup,calendar};
 });

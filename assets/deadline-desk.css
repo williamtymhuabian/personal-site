@@ -3,3 +3,23 @@
 
 .ddl-shortcuts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 20px}.ddl-shortcuts a{padding:8px 12px;border:1px solid var(--line);border-radius:9px;color:var(--accent);background:var(--accent-soft);font-size:14px;min-height:42px;display:inline-flex;align-items:center}.ddl-update-note{font-size:13px;line-height:1.8;padding:10px;border-left:3px solid var(--accent);background:var(--accent-soft)}
 @media(min-width:1200px){.ddl-tools{grid-template-columns:1.2fr 1.2fr 1fr .8fr .8fr}}
+
+.ddl-months{margin:20px 0 10px;border-block:1px solid var(--line);padding:14px 0;line-height:1.6}
+.ddl-months>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ddl-months strong{font-size:15px;font-weight:550}
+.ddl-months [data-month="0"]{min-height:36px;font-size:13px;color:var(--accent);padding:4px 9px;border-radius:5px}
+.ddl-months [data-month="0"][aria-pressed=true]{background:var(--accent-soft)}
+.ddl-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:10px 0}
+.ddl-bars button{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:4px;min-height:86px;font-size:13px;padding:5px 0;border-radius:5px;color:var(--ink)}
+.ddl-bars small{font:13px Consolas,monospace}
+.ddl-bars i{display:block;background:var(--accent);border-radius:3px 3px 0 0;width:min(68%,36px);opacity:.8}
+.ddl-bars button:disabled{opacity:.5;cursor:default}
+.ddl-bars button:not(:disabled):hover,.ddl-bars button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.ddl-bars button[aria-pressed=true] i{background:#bc8035;opacity:1}
+.ddl-months>small,.ddl-meter{font-size:13px;color:var(--muted)}
+.ddl-meter{display:flex;gap:10px;align-items:center;margin:8px 0}
+.ddl-meter meter{flex:1;min-width:48px;height:12px;accent-color:var(--accent)}
+.ddl-meter meter::-webkit-meter-bar{background:var(--line);border:none}
+.ddl-meter meter::-webkit-meter-optimum-value{background:var(--accent)}
+.ddl-card[data-ddl-state=soon] .ddl-meter meter::-webkit-meter-optimum-value{background:#be813c}
+@media(max-width:900px){.ddl-bars{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}}

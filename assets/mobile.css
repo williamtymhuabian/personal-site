@@ -2,6 +2,33 @@
 .desktop-nav{display:contents}
 .mobile-nav,.mobile-post-cover,.mobile-project-cover,.mobile-article-toc,.welcome-expand{display:none}
 
+/* Keep the illustration in the lab masthead and the workbench clear. */
+.has-lab-art:not(.scene-focus) #vln-background{visibility:hidden}
+.lab-landscape{display:none}
+.has-lab-art .lab-cover{display:grid;grid-template-columns:43% 57%;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);margin-bottom:28px}
+.has-lab-art .lab-landscape{display:block;width:100%;height:auto;aspect-ratio:52/22;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 89%,transparent)}
+.lab-caption .eyebrow{font-size:12px;letter-spacing:1.6px;color:var(--accent)}
+.lab-caption h1{line-height:1.5;margin-block:9px}
+.lab-caption p:last-of-type{max-width:27em;line-height:1.9;text-wrap:pretty}
+.lab-switch:not([hidden]){display:flex;gap:20px;margin-top:10px}
+.lab-switch button{display:inline-flex;min-height:40px;align-items:center;gap:7px;font-size:14px;color:var(--muted)}
+.lab-switch button::before{content:"";width:8px;height:8px;border:1px solid currentColor;border-radius:50%}
+.lab-switch button[aria-pressed=true]{color:var(--accent);font-weight:600}
+.lab-switch button[aria-pressed=true]::before{background:currentColor;box-shadow:0 0 0 4px var(--accent-soft)}
+.lab-switch button:hover{color:var(--accent)}
+@media(min-width:761px) and (max-width:1110px){
+  .lab-caption h1{font-size:clamp(23px,3vw,31px)}
+  .has-lab-art .lab-cover{grid-template-columns:46% 54%}
+}
+@media(max-width:760px){
+  .has-lab-art .lab-cover{grid-template-columns:1fr;padding:24px 0 12px;margin-bottom:20px;gap:4px}
+  .has-lab-art .lab-landscape{max-width:360px;justify-self:center}
+  .lab-cover .lab-caption h1{font-size:clamp(26px,7vw,30px)}
+  .lab-caption p:last-of-type{font-size:15px}
+  .lab-switch:not([hidden]){margin-top:3px}
+  .lab-switch button{min-height:44px}
+}
+
 @media(max-width:760px){
   :root{--mobile-radius:16px;--mobile-gutter:20px}
   html{scroll-padding-top:88px}

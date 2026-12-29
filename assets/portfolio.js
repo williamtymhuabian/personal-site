@@ -19,12 +19,46 @@
     const exists = saved.has(key);
     return `<div class="engagement-actions ${compact ? 'engagement-compact' : ''}"><button type="button" data-bookmark="${esc(key)}" aria-pressed="${exists}">${icon('save')}<span>${exists ? '已收藏' : '收藏'}</span></button><a href="#/community?topic=${encodeURIComponent(key)}" aria-label="点赞或留言：${esc(entries().find(e => e.key === key)?.title || '网站交流')}">${icon('heart')}<span>点赞</span><span class="engagement-divider">/</span>${icon('chat')}<span>留言</span></a></div>`;
   }
+  function references(root){
+    const section=root.querySelector('.reading-graph');
+    if(!section)return;
+    // Read only links already present in public posts. Templates remain inert.
+    const sources=[];
+    const template=document.createElement('template');
+    const hosts=['arxiv.org','doi.org','openaccess.thecvf.com'];
+    for(const post of posts){
+      template.innerHTML=post.html;
+      const links=new Map();
+      for(const a of template.content.querySelectorAll('a[href^="https://"]')){
+        let url;
+        try{url=new URL(a.getAttribute('href'));}catch{continue;}
+        if(hosts.includes(url.hostname)&&!links.has(url.href))
+          links.set(url.href,{name:a.textContent,host:url.hostname});
+      }
+      if(links.size)sources.push({post,links});
+    }
+    if(!sources.length)return;
+    sources.sort((a,b)=>b.links.size-a.links.size);
+    section.hidden=false;
+    section.innerHTML=`<p class="eyebrow">READING MAP</p><h2>手记里的参考文献</h2>
+      <p>连线表示手记引用了哪些公开文献。文献归原作者所有，不计入个人成果。</p>
+      <label>选择手记<select>${sources.map(({post,links},i)=>`<option value="${i}">${esc(post.title)}（${links.size}）</option>`).join('')}</select></label>
+      <div class="ref-tree"></div>`;
+    const select=section.querySelector('select');
+    function paint(){
+      const {post,links}=sources[Number(select.value)];
+      section.querySelector('.ref-tree').innerHTML=`<a href="#/post/${esc(post.slug)}"><small>阅读手记 ↗</small>${esc(post.title)}</a>
+        <ul>${[...links].map(([url,link])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(link.name)} ↗<small>${esc(link.host)}</small></a></li>`).join('')}</ul>`;
+    }
+    select.addEventListener('change',paint);
+    paint();
+  }
   function paperMarkup(query = new URLSearchParams()) {
     const keyword = (query.get('q') || '').toLowerCase();
     const selected = query.get('paper') || '';
     const filtered = papers.filter(p => (!selected || selected === p.id) && (!keyword || `${p.title} ${p.authors.join(' ')} ${p.venue} ${p.tags.join(' ')}`.toLowerCase().includes(keyword)));
     const states = { published: '已发表', preprint: '预印本' };
-    return `<header class="page-header"><p class="eyebrow">RESEARCH / PUBLICATIONS</p><h1>论文成果</h1><p>记录公开的研究成果、方法与可复现材料，连接论文、代码和实验。</p></header><div class="research-banner"><div><span class="tiny-label">RESEARCH FOCUS</span><h2>从问题出发，用实验求证。</h2><p>当前关注具身智能与视觉语言导航（VLN），也探索算法、人工智能与计算机系统。</p></div><div class="paper-count"><strong>${papers.length.toString().padStart(2, '0')}</strong><span>公开论文记录</span></div></div>${papers.length ? `<form id="paper-search-form" class="award-search"><label class="sr-only" for="paper-search">搜索论文</label><input id="paper-search" type="search" value="${esc(query.get('q') || '')}" placeholder="搜索标题、作者、会议或关键词"><button type="submit">搜索</button>${selected || keyword ? '<a href="#/papers" class="text-link">查看全部</a>' : ''}</form><div class="papers-list">${filtered.map(p => `<article class="paper-card" id="paper-${esc(p.id)}"><div class="paper-meta"><span>${esc(p.year)} · ${esc(p.venue)}</span><span class="tag">${states[p.status]}</span></div><h2>${esc(p.title)}</h2><p class="paper-authors">${p.authors.map(esc).join(' · ')}</p><p>${esc(p.abstract)}</p><div class="project-tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div><div class="paper-links">${[['doiUrl', '论文主页'], ['pdfUrl', '公开全文'], ['codeUrl', '代码']].filter(([k]) => p[k]).map(([k, label]) => `<a href="${esc(p[k])}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}${p.bibtex ? `<button data-bibtex="${esc(p.id)}">复制 BibTeX</button>` : ''}</div>${actions('paper:' + p.id)}</article>`).join('') || '<p class="empty-state">没有找到匹配的论文。</p>'}</div>` : `<section class="research-empty"><span class="research-empty-symbol">${icon('paper')}</span><h2>第一篇公开成果，留在这里。</h2><p>论文页面已准备好。后续发表或公开预印本时，会补充作者、会议或期刊、摘要、论文链接、代码与引用格式。</p><a class="primary-link" href="#/labs">先看看可操作的实验 ${icon('arrow')}</a></section>`}<p class="research-note">预印本与正式发表会明确区分；研究生阶段的新成果会持续更新。</p>`;
+    return `<header class="page-header"><p class="eyebrow">RESEARCH / PUBLICATIONS</p><h1>论文成果</h1><p>记录公开的研究成果、方法与可复现材料，连接论文、代码和实验。</p></header><div class="research-banner"><div><span class="tiny-label">RESEARCH FOCUS</span><h2>从问题出发，用实验求证。</h2><p>当前关注具身智能与视觉语言导航（VLN），也探索算法、人工智能与计算机系统。</p></div><div class="paper-count"><strong>${papers.length.toString().padStart(2, '0')}</strong><span>公开论文记录</span></div></div>${papers.length ? `<form id="paper-search-form" class="award-search"><label class="sr-only" for="paper-search">搜索论文</label><input id="paper-search" type="search" value="${esc(query.get('q') || '')}" placeholder="搜索标题、作者、会议或关键词"><button type="submit">搜索</button>${selected || keyword ? '<a href="#/papers" class="text-link">查看全部</a>' : ''}</form><div class="papers-list">${filtered.map(p => `<article class="paper-card" id="paper-${esc(p.id)}"><div class="paper-meta"><span>${esc(p.year)} · ${esc(p.venue)}</span><span class="tag">${states[p.status]}</span></div><h2>${esc(p.title)}</h2><p class="paper-authors">${p.authors.map(esc).join(' · ')}</p><p>${esc(p.abstract)}</p><div class="project-tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div><div class="paper-links">${[['doiUrl', '论文主页'], ['pdfUrl', '公开全文'], ['codeUrl', '代码']].filter(([k]) => p[k]).map(([k, label]) => `<a href="${esc(p[k])}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}${p.bibtex ? `<button data-bibtex="${esc(p.id)}">复制 BibTeX</button>` : ''}</div>${actions('paper:' + p.id)}</article>`).join('') || '<p class="empty-state">没有找到匹配的论文。</p>'}</div>` : `<section class="research-empty"><span class="research-empty-symbol">${icon('paper')}</span><h2>第一篇公开成果，留在这里。</h2><p>论文页面已准备好。后续发表或公开预印本时，会补充作者、会议或期刊、摘要、论文链接、代码与引用格式。</p><a class="primary-link" href="#/labs">先看看可操作的实验 ${icon('arrow')}</a></section>`}<p class="research-note">预印本与正式发表会明确区分；研究生阶段的新成果会持续更新。</p><section class="reading-graph" hidden></section>`;
   }
   function favoritesMarkup() {
     readSaved();
@@ -48,6 +82,7 @@
   function mount(target) {
     root = target;
     window.HonorGallery.mount(root);
+    references(root);
     readSaved();
     root.querySelector('#paper-search-form')?.addEventListener('submit', event => { event.preventDefault(); const value = root.querySelector('#paper-search').value.trim(); location.hash = '/papers' + (value ? '?q=' + encodeURIComponent(value) : ''); });
     window.CommunityClient.mount(root);

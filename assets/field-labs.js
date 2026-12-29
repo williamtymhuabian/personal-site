@@ -20,11 +20,23 @@
     const legacy={sorting:'theory',neural:'ai',network:'network'};
     const selected=fields.find(f=>f.id===(query.get('field')||legacy[query.get('lab')]))||fields[0];
     const experiment=selected.demo.startsWith('legacy-')?`<div class="field-legacy">${window.ComputerLabs.markup()}</div>`:`<section class="field-experiment" data-field-demo="${selected.demo}"><div class="field-controls">${controls(selected.demo)}</div><div class="field-visual" data-field-visual></div><div class="field-result" data-field-result role="status" aria-live="polite"></div><p class="field-explanation">${explanations[selected.demo]}</p></section>`;
-    return `<section class="page-header"><p class="eyebrow">COMPUTING / EXPERIMENTS / RESEARCH</p><h1>计算机方向与交互实验室</h1><p>按十个主要领域探索计算。每个方向从一个可操作示例进入，再连接到相关研究与期刊会议。</p></section><div class="field-layout"><aside class="field-rail"><label for="field-search">查找方向或主题</label><input id="field-search" type="search" placeholder="如：VLN、数据库、编译"><nav aria-label="计算机研究方向">${fields.map((field,i)=>`<a href="#/labs?field=${field.id}" class="field-option ${field===selected?'active':''}" data-field-search="${esc([field.title,...field.topics].join(' '))}" ${field===selected?'aria-current="page"':''}><span>${String(i+1).padStart(2,'0')}</span><strong>${esc(field.title)}</strong></a>`).join('')}</nav><p class="field-search-empty" hidden>没有匹配方向，试试其他关键词。</p><a class="text-link" href="#/lab">保留实验：具身导航 ↗</a></aside><div class="field-workbench" data-active-field="${selected.id}"><div class="field-intro"><span class="tiny-label">${esc(selected.ccfName)}</span><h2>${esc(selected.title)}</h2><p>${esc(selected.intro)}</p><div class="field-topics">${selected.topics.map(topic=>`<span>${esc(topic)}</span>`).join('')}</div><a class="text-link" href="#/venues?category=${selected.id}">查看这个领域的 CCF 期刊与会议 ↗</a></div><div class="section-heading"><h2>${esc(selected.experiment)}</h2><span>交互教学示例</span></div>${experiment}<div class="field-discussion">${window.Portfolio.actions(window.TopicModel.fieldKey(selected.id))}</div><p class="field-scope">方向导航参照 CCF 的十类目录组织，主题用于探索入口；单个教学示例不代表整个领域，也不表示站主已在所有方向完成研究。</p></div></div>`;
+    return `<section class="page-header lab-cover">
+      <div class="lab-caption">
+        <p class="eyebrow">COMPUTING LAB / 01—10</p>
+        <h1>计算机方向与交互实验室</h1>
+        <p>按十个主要领域探索计算。每个方向从一个可操作示例进入，再连接到相关研究与期刊会议。</p>
+        <div class="lab-switch" role="group" aria-label="切换页首图形" hidden>
+          <button type="button" data-shape="terrain" aria-pressed="true">曲面地形</button>
+          <button type="button" data-shape="knot" aria-pressed="false">三叶结</button>
+        </div>
+      </div>
+      <canvas class="lab-landscape" aria-hidden="true"></canvas>
+    </section><div class="field-layout"><aside class="field-rail"><label for="field-search">查找方向或主题</label><input id="field-search" type="search" placeholder="如：VLN、数据库、编译"><nav aria-label="计算机研究方向">${fields.map((field,i)=>`<a href="#/labs?field=${field.id}" class="field-option ${field===selected?'active':''}" data-field-search="${esc([field.title,...field.topics].join(' '))}" ${field===selected?'aria-current="page"':''}><span>${String(i+1).padStart(2,'0')}</span><strong>${esc(field.title)}</strong></a>`).join('')}</nav><p class="field-search-empty" hidden>没有匹配方向，试试其他关键词。</p><a class="text-link" href="#/lab">具身导航实验 ↗</a></aside><div class="field-workbench" data-active-field="${selected.id}"><div class="field-intro"><span class="tiny-label">${esc(selected.ccfName)}</span><h2>${esc(selected.title)}</h2><p>${esc(selected.intro)}</p><div class="field-topics">${selected.topics.map(topic=>`<span>${esc(topic)}</span>`).join('')}</div><a class="text-link" href="#/venues?category=${selected.id}">查看这个领域的 CCF 期刊与会议 ↗</a></div><div class="section-heading"><h2>${esc(selected.experiment)}</h2><span>交互教学示例</span></div>${experiment}<div class="field-discussion">${window.Portfolio.actions(window.TopicModel.fieldKey(selected.id))}</div><p class="field-scope">方向导航参照 CCF 的十类目录组织，主题用于探索入口；单个教学示例不代表整个领域，也不表示站主已在所有方向完成研究。</p></div></div>`;
   }
   function mount(root) {
     const host=root.querySelector('.field-workbench');if(!host)return;
     controller=new AbortController();const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:controller.signal});
+    window.mountLabArt?.(root,controller.signal);
     const search=root.querySelector('#field-search');
     on(search,'input',()=>{const q=search.value.trim().toLowerCase();let visible=0;root.querySelectorAll('.field-option').forEach(a=>{a.hidden=!a.dataset.fieldSearch.toLowerCase().includes(q);if(!a.hidden)visible++;});root.querySelector('.field-search-empty').hidden=visible!==0;});
     const active=fields.find(f=>f.id===host.dataset.activeField);
@@ -81,5 +93,8 @@
     on(host,'keydown',e=>{if(['Enter',' '].includes(e.key)){if(e.target.matches('[data-fitts-target]')){e.preventDefault();hit();}if(e.target.matches('[data-fitts-origin]')){e.preventDefault();started=performance.now();host.querySelector('[data-fitts-time]').textContent='计时中，请点击目标';}}});
     paint();
   }
-  window.FieldLabs={markup,mount,unmount(){controller?.abort();controller=null;}};
+  window.FieldLabs={markup,mount,home(root){
+    controller=new AbortController();
+    window.mountLabArt?.(root,controller.signal,true);
+  },unmount(){controller?.abort();controller=null;}};
 })();

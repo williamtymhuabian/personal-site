@@ -37,15 +37,15 @@
   .home-national-strip a{display:flex;flex-direction:column;gap:5px;padding:16px 18px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--paper) 85%,transparent);font-size:13px;color:var(--muted);line-height:1.7}
   .home-national-strip strong{font-size:16px;font-weight:550;color:var(--accent)}
   body.is-home .awards-preview{display:none}
-  body.is-home .visitor-welcome{padding:12px 18px;align-items:center}
-  body.is-home .visitor-welcome>div{position:relative;flex:1;padding-right:100px}
-  body.is-home .visitor-welcome h2{font-size:17px;line-height:1.5;margin:3px 0 0}
-  body.is-home .visitor-welcome .tiny-label{font-size:10px}
-  body.is-home .welcome-expand{display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:40px;padding:4px;font-size:13px;color:var(--accent)}
-  body.is-home .visitor-welcome:not(.is-expanded) .visitor-details{display:none}
-  body.is-home .visitor-welcome.is-expanded>div{padding-right:0}
-  body.is-home .visitor-welcome.is-expanded .welcome-expand{position:static;transform:none}
-  body.is-home .welcome-close{min-height:36px;flex-basis:36px;font-size:22px}
+  body .visitor-welcome{padding:12px 18px;align-items:center}
+  body .visitor-welcome>div{position:relative;flex:1;padding-right:100px}
+  body .visitor-welcome h2{font-size:17px;line-height:1.5;margin:3px 0 0}
+  body .visitor-welcome .tiny-label{font-size:10px}
+  body .welcome-expand{display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:40px;padding:4px;font-size:13px;color:var(--accent)}
+  body .visitor-welcome:not(.is-expanded) .visitor-details{display:none}
+  body .visitor-welcome.is-expanded>div{padding-right:0}
+  body .visitor-welcome.is-expanded .welcome-expand{position:static;transform:none}
+  body .welcome-close{min-height:36px;flex-basis:36px;font-size:22px}
 }
 @media(min-width:761px) and (max-width:1100px){
   .home-honors-grid{gap:12px}
